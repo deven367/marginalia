@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Marginalia reading insights refresh
+
+[Timer]
+OnCalendar=*-*-* 06:15
+Persistent=true
+RandomizedDelaySec=15m
+Unit=marginalia-refresh.service
+
+[Install]
+WantedBy=timers.target

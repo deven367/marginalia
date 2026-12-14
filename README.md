@@ -30,7 +30,12 @@ Any comment containing `?` or lookup cues (`why`, `what`, `look up`, etc.) also 
 ```sh
 uv run marginalia sync [--db data/loops.db] [--full]
 uv run marginalia report [--db data/loops.db] [--out-dir data/reports] [--pdf-dir data/pdfs] [--no-sync] [--no-llm] [--model ...] [--limit N]
+uv run marginalia serve [--db data/loops.db] [--host 127.0.0.1] [--port 8781]
 ```
+
+`marginalia serve` launches the local FSRS active-defense trainer and live `/api/insights` endpoint for Glance. Set `MARGINALIA_ALLOWED_HOSTS` (comma-separated hostnames) when proxying over Tailscale Serve.
+
+Systemd unit templates for the loopback web service and daily refresh timer live in `deploy/systemd/`.
 
 ## Tests
 

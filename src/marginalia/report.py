@@ -169,16 +169,17 @@ def _markdown(
     return "\n".join(lines)
 
 
-def write_report(
-    store: Store, analyses: dict[str, dict], out_dir: Path | str, *, today: date | None = None,
-    snapshot: tuple[list[dict], list[dict]] | None = None,
-) -> dict:
-    annotations, papers = store.reading_snapshot() if snapshot is None else snapshot
+def reading_overview(
+    annotations: list[dict], papers: list[dict], analyses: dict[str, dict], today: date,
+    *, inactive_loop_keys: frozenset[str] = frozenset(),
+) -> tuple[dict, list[dict], list[dict], list[dict], list[dict]]:
+    """Assemble the shared reading metrics and sections from one local snapshot."""
     touched = {row["paper_key"] for row in annotations if row["paper_key"]}
     unread = [paper for paper in papers if paper["key"] not in touched]
     highlights = [row for row in annotations if row["annotation_type"] == "highlight"]
     examined = [dict(row, **analyses[row["key"]]) for row in annotations if row["key"] in analyses]
     loops = [row for row in examined if row["kind"] == "open_loop"]
+    open_loops = [row for row in loops if row["key"] not in inactive_loop_keys]
     hypotheses = [row for row in examined if row["kind"] == "hypothesis"]
     queue = hypotheses + [loop for loop in loops if not loop["answered_by_paper"]]
     gaps = Counter(row["gap_type"] for row in loops + hypotheses)
@@ -188,8 +189,8 @@ def write_report(
         if row["paper_key"] and (row["annotation_text"] or "").strip()
         and (row["annotation_color"] or "").strip().lower() == "#ffd400"
         and not (row["annotation_comment"] or "").strip()
-    ][:3]
-    triage = _triage(unread, loops)
+    ]
+    triage = _triage(unread, open_loops)
     metrics = {
         "status": "ok",
         "papers_total": len(papers),
@@ -211,7 +212,7 @@ def write_report(
         "hypotheses_count": len(hypotheses),
         "llm_analyzed_count": sum(row.get("analysis_source") == "llm" for row in examined),
         "heuristic_count": sum(row.get("analysis_source") != "llm" for row in examined),
-        "oldest_open_loop_days": _age_days(loops, today or datetime.now(timezone.utc).date()),
+        "oldest_open_loop_days": _age_days(open_loops, today),
         "top_gap_type": ranked_gaps[0][0] if ranked_gaps else None,
         "gap_counts": dict(ranked_gaps),
         "top_gaps": [
@@ -225,10 +226,21 @@ def write_report(
         ],
         "recommended_unread_paper": triage[0] if triage else None,
     }
+    return metrics, loops, queue, sampler, triage
+
+
+def write_report(
+    store: Store, analyses: dict[str, dict], out_dir: Path | str, *, today: date | None = None,
+    snapshot: tuple[list[dict], list[dict]] | None = None,
+) -> dict:
+    annotations, papers = store.reading_snapshot() if snapshot is None else snapshot
+    metrics, loops, queue, sampler, triage = reading_overview(
+        annotations, papers, analyses, today or datetime.now(timezone.utc).date(),
+    )
     output = Path(out_dir)
     output.mkdir(parents=True, exist_ok=True)
     for name, content in (
-        ("reading-loops.md", _markdown(metrics, loops, queue, sampler, triage)),
+        ("reading-loops.md", _markdown(metrics, loops, queue, sampler[:3], triage)),
         ("insights.json", json.dumps(metrics, indent=2, ensure_ascii=False) + "\n"),
     ):
         with NamedTemporaryFile(mode="w", encoding="utf-8", dir=output, delete_on_close=False) as tmp:

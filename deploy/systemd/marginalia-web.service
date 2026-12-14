@@ -1,0 +1,14 @@
+[Unit]
+Description=Marginalia active-defense trainer (loopback for tailscale serve)
+Documentation=file://%h/projects/marginalia/README.md
+
+[Service]
+WorkingDirectory=%h/projects/marginalia
+# Optional: uncomment and set your private proxy hostname (e.g. Tailscale Serve)
+# Environment=MARGINALIA_ALLOWED_HOSTS=your-host.tailnet.ts.net
+ExecStart=%h/projects/marginalia/.venv/bin/marginalia serve --host 127.0.0.1 --port 8781
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

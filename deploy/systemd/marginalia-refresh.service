@@ -1,0 +1,16 @@
+[Unit]
+Description=Refresh Marginalia reading insights from Zotero
+Documentation=file://%h/projects/marginalia/README.md
+StartLimitIntervalSec=1h
+StartLimitBurst=3
+
+[Service]
+Type=exec
+WorkingDirectory=%h/projects/marginalia
+ExecStart=%h/projects/marginalia/.venv/bin/marginalia report --limit 20
+Restart=on-failure
+RestartSec=10min
+Nice=10
+IOSchedulingClass=idle
+CPUSchedulingPolicy=batch
+TimeoutStartSec=2h

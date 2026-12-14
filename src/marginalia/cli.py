@@ -15,6 +15,7 @@ from .classifier import analyze_candidate, classify_candidate, create_llm_client
 from .pdf_context import extract_pdf_context
 from .report import write_report
 from .store import DEFAULT_DB, Store
+from .web import serve
 from .zotero_client import ZoteroClient, ZoteroError, is_cached_pdf
 
 _ENV = Path(__file__).resolve().parents[2] / ".env"
@@ -127,8 +128,16 @@ def main(argv: list[str] | None = None) -> int:
         "--limit", type=_limit, metavar="N",
         help="Maximum new LLM analyses this run. Use heuristics for any uncached remainder.",
     )
+    web = commands.add_parser("serve", help="Serve the local active-defense trainer")
+    web.add_argument("--db", type=Path, default=DEFAULT_DB)
+    web.add_argument("--reports-dir", type=Path, default=Path("data/reports"))
+    web.add_argument("--host", default="127.0.0.1")
+    web.add_argument("--port", type=int, default=8781)
     args = parser.parse_args(argv)
     try:
+        if args.command == "serve":
+            serve(args.db, args.reports_dir, host=args.host, port=args.port)
+            return 0
         _load_env()
         with Store(args.db) as store:
             if args.command == "sync":

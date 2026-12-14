@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marginalia</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --paper: #f7f4eb;
+      --sheet: #fffdf6;
+      --ink: #262821;
+      --muted: #625d51;
+      --rule: #d8cfbe;
+      --accent: #2d583f;
+      --wash: #e9efe5;
+      --alert: #963b2e;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: system-ui, sans-serif;
+      --mono: ui-monospace, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #20221e;
+        --sheet: #282b25;
+        --ink: #eee9da;
+        --muted: #c1b9a6;
+        --rule: #504d40;
+        --accent: #add3ad;
+        --wash: #323f33;
+        --alert: #ffac98;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 var(--sans); }
+    main { width: min(100% - 2rem, 55rem); margin: 0 auto; padding: clamp(1.6rem, 5vw, 4rem) 0 4rem; }
+    h1, h2, h3, blockquote, .challenge { font-family: var(--serif); }
+    h1, h2, h3 { line-height: 1.16; font-weight: 500; }
+    h1 { margin: 0 0 .85rem; font-size: clamp(2.75rem, 8vw, 5rem); letter-spacing: -.055em; }
+    h2 { margin: 0 0 1rem; font-size: clamp(1.75rem, 5vw, 2.4rem); letter-spacing: -.025em; }
+    h3 { font-size: 1.3rem; margin: 0 0 .4rem; }
+    p { margin: .4rem 0 1rem; }
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .6; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    [hidden] { display: none !important; }
+    .tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--rule); gap: 0 1.3rem; }
+    .tabs button { padding: .75rem 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); }
+    .tabs button[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 700; }
+    .panel { padding-top: 1.75rem; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin: 0 0 1.3rem; }
+    .stats div { border-top: 1px solid var(--rule); padding-top: .55rem; }
+    .stats dt, .meta, .hint, .empty { color: var(--muted); }
+    .stats dt, .meta, .hint { font-size: .85rem; }
+    .stats dd { margin: .05rem 0 0; font: 1.75rem var(--serif); }
+    .paper, .empty { border: 1px solid var(--rule); background: var(--sheet); padding: clamp(1rem, 4vw, 2.1rem); }
+    .row { display: flex; flex-wrap: wrap; gap: .65rem 1rem; align-items: center; }
+    .spread { justify-content: space-between; }
+    .session-nav { margin: .8rem 0; }
+    .badge { color: var(--accent); background: var(--wash); padding: .18rem .55rem; font: .8rem/1.6 var(--mono); }
+    .location { margin: .6rem 0 0; }
+    blockquote { margin: 1rem 0; padding: .15rem .9rem; border-left: 2px solid var(--accent); font-size: 1.15rem; }
+    .preserve { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .label { display: block; font-size: .85rem; font-weight: 700; }
+    .challenge { font-size: clamp(1.25rem, 4vw, 1.65rem); margin-bottom: 1.1rem; }
+    textarea { width: 100%; min-height: 7rem; resize: vertical; margin: .3rem 0 .55rem; padding: .65rem .8rem;
+      border: 1px solid var(--rule); border-radius: 0; color: var(--ink); background: var(--paper); }
+    .button { background: var(--sheet); color: var(--ink); border: 1px solid var(--rule); padding: .45rem .75rem; }
+    .button:hover:not(:disabled), .button[aria-pressed="true"] { background: var(--wash); color: var(--accent); border-color: var(--accent); }
+    .primary { color: var(--accent); border-color: var(--accent); background: var(--wash); font-weight: 700; }
+    .reference { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+    .ratings { margin: 1rem 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+    .ratings .hint { display: block; font-family: var(--mono); }
+    .action-error { color: var(--alert); }
+    .filter { margin: 0 0 .5rem; }
+    .section { margin-top: 2rem; }
+    .entries { list-style: none; margin: 0; padding: 0; }
+    .entries li { border-top: 1px solid var(--rule); padding: 1rem 0; }
+    .entries li:last-child { border-bottom: 1px solid var(--rule); }
+    .entries p:last-child { margin-bottom: 0; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: .6rem .55rem .6rem 0; vertical-align: top; border-bottom: 1px solid var(--rule); }
+    th { font-size: .85rem; }
+    td:nth-child(2), td:nth-child(3) { font-family: var(--mono); }
+    @media (max-width: 32rem) {
+      .tabs { gap: 0 .9rem; }
+      .stats, .ratings { grid-template-columns: repeat(2, 1fr); }
+      .tabs button, th { font-size: .85rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Marginalia</h1>
+      <nav class="tabs" role="tablist" aria-label="Reading workspace">
+        <button id="tab-drill" role="tab" aria-controls="drill" aria-selected="true">Daily Drill</button>
+        <button id="tab-loops" role="tab" aria-controls="loops" aria-selected="false" tabindex="-1">Gaps &amp; Loops</button>
+        <button id="tab-experiments" role="tab" aria-controls="experiments" aria-selected="false" tabindex="-1">Experiment Queue</button>
+        <button id="tab-triage" role="tab" aria-controls="triage" aria-selected="false" tabindex="-1">Triage &amp; Hygiene</button>
+      </nav>
+    </header>
+    <p id="message" class="action-error" role="alert" hidden></p>
+    <p id="status" role="status">Loading your study queue…</p>
+    <section id="drill" class="panel" role="tabpanel" aria-labelledby="tab-drill"></section>
+    <section id="loops" class="panel" role="tabpanel" aria-labelledby="tab-loops" hidden></section>
+    <section id="experiments" class="panel" role="tabpanel" aria-labelledby="tab-experiments" hidden></section>
+    <section id="triage" class="panel" role="tabpanel" aria-labelledby="tab-triage" hidden></section>
+  </main>
+  <script>
+    "use strict";
+
+    const byId = id => document.getElementById(id);
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    const state = {
+      session: null, overview: null, index: 0, filter: "open", all: false,
+      revealed: false, pending: false, drafts: new Map(), refreshTimer: null,
+    };
+    const MIN_ANSWER = 10;
+    const grades = ["Again", "Hard", "Good", "Easy"];
+
+    function el(tag, value, className) {
+      const node = document.createElement(tag);
+      if (value !== undefined) node.textContent = value;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function button(text, action, className = "button") {
+      const node = el("button", text, className);
+      node.type = "button";
+      node.addEventListener("click", action);
+      return node;
+    }
+
+    function labeled(label, text) {
+      const wrapper = el("div");
+      wrapper.append(el("span", label, "label"), el("p", text, "preserve"));
+      return wrapper;
+    }
+
+    function locationOf(card) {
+      return card.page ? card.paper_title + " · p. " + card.page : card.paper_title;
+    }
+
+    async function api(path, body) {
+      const request = body === undefined ? {} : {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(body),
+      };
+      const response = await fetch(path, request);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "The request failed.");
+      return data;
+    }
+
+    function showError(message) {
+      byId("message").textContent = message;
+      byId("message").hidden = !message;
+    }
+
+    async function load() {
+      const sessionPath = "/api/session" + (state.all ? "?include_all=1" : "");
+      [state.session, state.overview] = await Promise.all([api(sessionPath), api("/api/overview")]);
+      byId("status").hidden = true;
+    }
+
+    async function perform(action, success) {
+      if (state.pending) return;
+      state.pending = true;
+      showError("");
+      const controls = [...document.querySelectorAll(".panel button:not(:disabled)")];
+      controls.forEach(control => { control.disabled = true; });
+      try {
+        await action();
+        if (success) {
+          byId("status").textContent = success;
+          byId("status").hidden = false;
+        }
+        renderAll();
+      } catch (error) {
+        showError(error.message);
+      } finally {
+        state.pending = false;
+        controls.forEach(control => { control.disabled = false; });
+      }
+    }
+
+    function studyQueue() {
+      const session = state.session;
+      return [...session.due_cards, ...session.new_loops, ...session.highlight_drills];
+    }
+
+    function answerArea(card) {
+      const label = el("label", "Your answer", "label");
+      label.htmlFor = "answer";
+      const field = el("textarea");
+      field.id = "answer";
+      field.placeholder = "Answer in your own words first (at least 10 characters)...";
+      field.value = state.drafts.get(card.annotation_key) || "";
+      field.readOnly = state.revealed;
+      field.addEventListener("input", () => {
+        field.setCustomValidity("");
+        state.drafts.set(card.annotation_key, field.value);
+      });
+      return [label, field];
+    }
+
+    function reveal() {
+      if (state.pending || state.revealed) return;
+      const field = byId("answer");
+      if (field.value.trim().length < MIN_ANSWER) {
+        field.setCustomValidity("Write at least " + MIN_ANSWER + " characters in your own words before revealing.");
+        field.reportValidity();
+        return;
+      }
+      state.revealed = true;
+      renderDrill();
+      byId("reference").focus();
+    }
+
+    function grade(card, rating) {
+      const answer = byId("answer").value;
+      perform(async () => {
+        const result = await api("/api/review", {
+          annotation_key: card.annotation_key, rating, user_answer: answer,
+        });
+        state.drafts.delete(card.annotation_key);
+        state.session.due_cards = state.session.due_cards.filter(row => row.annotation_key !== card.annotation_key);
+        state.session.new_loops = state.session.new_loops.filter(row => row.annotation_key !== card.annotation_key);
+        state.session.highlight_drills = state.session.highlight_drills.filter(row => row.annotation_key !== card.annotation_key);
+        state.overview.insights = result.insights;
+        state.revealed = false;
+        renderAll();
+        await load();
+      }, grades[rating - 1] + " recorded.");
+    }
+
+    function archive(card, archived) {
+      perform(async () => {
+        await api("/api/cards/" + encodeURIComponent(card.annotation_key) + "/archive", {archived});
+        state.revealed = false;
+        await load();
+      }, archived ? "Card archived." : "Card restored.");
+    }
+
+    function reference(card) {
+      const section = el("section", undefined, "reference");
+      section.id = "reference";
+      section.tabIndex = -1;
+      section.append(el("h3", "Reference"));
+      if (card.answered_by_paper) {
+        if (card.paper_quote) section.append(el("blockquote", card.paper_quote, "preserve"));
+        section.append(el("p", card.reference_answer, "preserve"));
+      } else {
+        if (card.kind !== "highlight_drill") section.append(el("strong", "Unanswered by paper"));
+        if (card.falsifying_check) section.append(labeled("Cheapest check", card.falsifying_check));
+        if (card.reference_answer) section.append(labeled("Examiner notes", card.reference_answer));
+      }
+      if (card.user_answer) section.append(labeled("Your previous answer", card.user_answer));
+      const ratings = el("div", undefined, "ratings");
+      grades.forEach((label, index) => {
+        const rating = index + 1;
+        const control = button(rating + " " + label, () => grade(card, rating));
+        control.append(el("span", card.interval_previews[rating], "hint"));
+        ratings.append(control);
+      });
+      section.append(ratings);
+      return section;
+    }
+
+    function drillCard(card) {
+      const article = el("article", undefined, "paper");
+      article.append(el("span", card.gap_label, "badge"));
+      article.append(el("h2", locationOf(card), "location preserve"));
+      if (card.annotation_text) article.append(el("blockquote", card.annotation_text, "preserve"));
+      if (card.annotation_comment) article.append(labeled("Your margin comment", card.annotation_comment));
+      article.append(el("span", "Advisor Challenge", "label"), el("p", card.defense_prompt, "challenge preserve"));
+      article.append(...answerArea(card));
+      const actions = el("div", undefined, "row spread");
+      if (!state.revealed) {
+        const revealActions = el("div", undefined, "row");
+        revealActions.append(button("Reveal Reference", reveal, "button primary"), el("span", "Ctrl/⌘ + Enter", "hint"));
+        actions.append(revealActions);
+      } else {
+        article.append(reference(card));
+      }
+      actions.append(button("Archive", () => archive(card, true)));
+      article.append(actions);
+      return article;
+    }
+
+    function chooseCard(index) {
+      state.index = index;
+      state.revealed = false;
+      renderDrill();
+    }
+
+    function renderDrill() {
+      const panel = byId("drill");
+      const insights = state.overview.insights;
+      const stats = el("dl", undefined, "stats");
+      for (const [label, count] of [
+        ["Due today", insights.cards_due_today], ["Open loops", insights.open_loops_unclosed],
+        ["Closed", insights.loops_closed], ["Streak", insights.streak_days + "d"],
+      ]) {
+        const stat = el("div");
+        stat.append(el("dt", label), el("dd", count));
+        stats.append(stat);
+      }
+      const queue = studyQueue();
+      state.index = Math.min(state.index, Math.max(0, queue.length - 1));
+      const nav = el("div", undefined, "row spread session-nav");
+      const mode = button(state.all ? "Daily target" : "Browse open loops", () => perform(async () => {
+        state.all = !state.all;
+        try {
+          await load();
+        } catch (error) {
+          state.all = !state.all;
+          throw error;
+        }
+        state.index = 0;
+        state.revealed = false;
+      }));
+      nav.append(mode);
+      if (queue.length > 1) {
+        const positions = el("div", undefined, "row");
+        const previous = button("Previous", () => chooseCard(state.index - 1));
+        const next = button("Next", () => chooseCard(state.index + 1));
+        previous.disabled = state.index === 0;
+        next.disabled = state.index === queue.length - 1;
+        positions.append(previous, el("span", (state.index + 1) + " of " + queue.length, "hint"), next);
+        nav.append(positions);
+      }
+      const card = queue[state.index];
+      if (state.refreshTimer) {
+        clearTimeout(state.refreshTimer);
+        state.refreshTimer = null;
+      }
+      let empty = null;
+      if (!card) {
+        const wait = state.session.next_due_in_seconds;
+        if (wait && wait > 0) {
+          const mins = Math.max(1, Math.ceil(wait / 60));
+          empty = el("p", "Next relearn card is ready in ~" + mins + "m (this page will refresh automatically).", "empty");
+          state.refreshTimer = setTimeout(() => {
+            load().then(renderAll).catch(error => showError(error.message));
+          }, (wait + 2) * 1000);
+        } else {
+          empty = el("p", "Nothing is ready to review right now.", "empty");
+        }
+      }
+      panel.replaceChildren(stats, nav, card ? drillCard(card) : empty);
+    }
+
+    function gapsTable(gaps) {
+      if (!gaps.length) return el("p", "No reading gaps recorded.", "empty");
+      const wrapper = el("div", undefined, "table-wrap");
+      const table = el("table");
+      const headings = table.createTHead().insertRow();
+      for (const label of ["Gap", "Count", "Share", "Reading habit"]) {
+        const cell = el("th", label);
+        cell.scope = "col";
+        headings.append(cell);
+      }
+      const body = table.createTBody();
+      for (const gap of gaps) {
+        const row = body.insertRow();
+        row.append(el("td", gap.label), el("td", gap.count), el("td", Math.round(gap.share * 100) + "%"), el("td", gap.habit));
+      }
+      wrapper.append(table);
+      return wrapper;
+    }
+
+    function entries(rows, emptyText, entry) {
+      if (!rows.length) return el("p", emptyText, "empty");
+      const list = el("ul", undefined, "entries");
+      rows.forEach(row => list.append(entry(row)));
+      return list;
+    }
+
+    function renderLoops() {
+      const filter = el("div", undefined, "row filter");
+      for (const [value, label] of [["open", "Unclosed"], ["review", "In Review"], ["archived", "Archived"]]) {
+        const chip = button(label, () => {
+          state.filter = value;
+          renderLoops();
+          byId("filter-" + value).focus();
+        });
+        chip.id = "filter-" + value;
+        chip.setAttribute("aria-pressed", String(state.filter === value));
+        filter.append(chip);
+      }
+      const matching = state.overview.loops.filter(card => card.card_state === state.filter);
+      const list = entries(matching, "No loops in this view.", card => {
+        const item = el("li");
+        const top = el("div", undefined, "row spread");
+        const archived = card.card_state === "archived";
+        top.append(el("h3", locationOf(card), "preserve"),
+          button(archived ? "Restore" : "Archive", () => archive(card, !archived)));
+        item.append(top, el("span", card.gap_label, "badge"), el("p", card.defense_prompt, "preserve"));
+        return item;
+      });
+      byId("loops").replaceChildren(el("h2", "Top Reading Gaps"), gapsTable(state.overview.insights.top_gaps),
+        el("h2", "Open Loops", "section"), filter, list);
+    }
+
+    function renderExperiments() {
+      const queue = entries(state.overview.queue, "No checks queued.", card => {
+        const item = el("li");
+        const detail = card.annotation_comment || card.annotation_text || card.defense_prompt;
+        item.append(el("h3", locationOf(card), "preserve"),
+          el("span", card.kind === "hypothesis" ? "Margin hunch" : "Unanswered by paper", "badge"),
+          el("p", detail, "preserve"), labeled("Cheapest check", card.falsifying_check || card.gap_habit));
+        return item;
+      });
+      byId("experiments").replaceChildren(el("h2", "Experiment Queue"), queue);
+    }
+
+    function renderTriage() {
+      const triage = state.overview.triage;
+      const list = entries(triage.papers, "No unread papers match your unclosed loops.", paper => {
+        const item = el("li");
+        item.append(el("h3", paper.title, "preserve"),
+          el("p", "Matches " + paper.matched_keywords.join(", "), "meta preserve"));
+        return item;
+      });
+      const counts = el("div", undefined, "row");
+      counts.append(el("span", triage.orphan_annotations + " orphan annotations"),
+        el("span", triage.papers_unfiled + " unfiled papers"));
+      byId("triage").replaceChildren(el("h2", "Unread Triage"), list, el("h2", "Library Hygiene", "section"), counts);
+    }
+
+    function renderAll() {
+      renderDrill();
+      renderLoops();
+      renderExperiments();
+      renderTriage();
+    }
+
+    function selectTab(tab) {
+      tabs.forEach(item => {
+        const selected = item === tab;
+        item.setAttribute("aria-selected", String(selected));
+        item.tabIndex = selected ? 0 : -1;
+        byId(item.getAttribute("aria-controls")).hidden = !selected;
+      });
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => selectTab(tab));
+      tab.addEventListener("keydown", event => {
+        const offsets = {ArrowLeft: -1, ArrowRight: 1, Home: -index, End: tabs.length - 1 - index};
+        if (!Object.hasOwn(offsets, event.key)) return;
+        event.preventDefault();
+        const next = tabs[(index + offsets[event.key] + tabs.length) % tabs.length];
+        selectTab(next);
+        next.focus();
+      });
+    });
+
+    document.addEventListener("keydown", event => {
+      if (state.pending || !state.session || byId("drill").hidden || event.repeat) return;
+      const card = studyQueue()[state.index];
+      if (!card) return;
+      if (!state.revealed && event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        reveal();
+      } else if (state.revealed && /^[1-4]$/.test(event.key) && !event.ctrlKey && !event.metaKey &&
+                 !event.altKey && !event.target.closest("textarea, input, [contenteditable]")) {
+        event.preventDefault();
+        grade(card, Number(event.key));
+      }
+    });
+
+    load().then(renderAll).catch(error => {
+      byId("status").hidden = true;
+      showError(error.message);
+    });
+  </script>
+</body>
+</html>
