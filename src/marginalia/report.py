@@ -14,10 +14,11 @@ from .classifier import GAP_HABITS
 from .store import Store
 
 _STOP_WORDS = set(
-    "about after also and are because been being both but can could does doing during each from "
-    "had has have here how into its just may might more most much not only other over paper such "
-    "than that the their them then there these they this those through under until use used using "
-    "very was were what when where which while who why will with would you your".split()
+    "about after all also and are based because been being both but can could does doing during "
+    "each for from had has have here how into its just large language may might model models more "
+    "most much new non not one only other over paper such than that the their them then there "
+    "these they this those through two under until use used using very via was were what when "
+    "where which while who why will with would you your".split()
 )
 
 
@@ -127,6 +128,15 @@ def _markdown(
             ])
         else:
             lines.extend([f'**Unanswered by paper** · {_inline(loop["falsifying_check"])}', ""])
+            if loop.get("analysis_source") == "llm" and loop.get("had_context") and loop.get("reference_answer"):
+                lines.extend([
+                    "<details><summary>Examiner notes (not directly answered on cited pages)</summary>",
+                    "",
+                    f'**Notes** · {_inline(loop["reference_answer"])}',
+                    "",
+                    "</details>",
+                    "",
+                ])
 
     lines.extend(["", "## Margin Hunches → Experiment Queue", ""])
     if not queue:
