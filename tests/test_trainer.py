@@ -305,9 +305,12 @@ class WebTrainerTests(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertEqual(headers["Content-Type"], "text/html; charset=utf-8")
         for text in (b"Daily Drill", b"Gaps &amp; Loops", b"Experiment Queue", b"Triage &amp; Hygiene",
-                     b"Reveal Reference", b"textContent"):
+                     b"Reveal Reference", b"textContent", b'/favicon.svg'):
             self.assertIn(text, html)
         self.assertNotIn(b"innerHTML", html)
+        code, headers, icon = self.request("GET", "/favicon.svg")
+        self.assertEqual((code, headers["Content-Type"]), (200, "image/svg+xml"))
+        self.assertIn(b"<svg", icon)
         self.assertEqual(self.get("/health"), {"status": "ok"})
         for method in ("GET", "POST"):
             code, _, data = self.request(method, "/api/missing")

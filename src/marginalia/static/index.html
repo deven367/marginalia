@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Marginalia</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
   <style>
     :root {
       color-scheme: light dark;
@@ -88,6 +89,28 @@
       .tabs { gap: 0 .9rem; }
       .stats, .ratings { grid-template-columns: repeat(2, 1fr); }
       .tabs button, th { font-size: .85rem; }
+    }
+    main, .panel, .row > * { min-width: 0; overflow-wrap: anywhere; }
+    textarea, .button { border-color: var(--muted); }
+    .primary { border-color: var(--accent); }
+    textarea::placeholder { color: var(--muted); opacity: 1; }
+    body {
+      --edge: max(1.5rem, 50% - 29rem);
+      min-height: 100vh;
+      background: linear-gradient(
+        to right,
+        var(--wash) var(--edge),
+        var(--alert) var(--edge) calc(var(--edge) + 2px),
+        var(--paper) calc(var(--edge) + 2px)
+      );
+    }
+    main { width: min(100% - 6rem, 55rem); }
+    .paper, .empty { border-inline: 0; }
+    @media (max-width: 32rem) {
+      .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tabs button { text-align: start; min-height: 2.75rem; }
+      body { --edge: .375rem; }
+      main { width: calc(100% - 2rem); }
     }
   </style>
 </head>

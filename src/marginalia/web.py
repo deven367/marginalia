@@ -318,6 +318,9 @@ class _Handler(BaseHTTPRequestHandler):
         if url.path == "/":
             html = files("marginalia").joinpath("static", "index.html").read_bytes()
             self._send(HTTPStatus.OK, html, "text/html; charset=utf-8")
+        elif url.path == "/favicon.svg":
+            icon = files("marginalia").joinpath("static", "favicon.svg").read_bytes()
+            self._send(HTTPStatus.OK, icon, "image/svg+xml")
         elif url.path == "/health":
             self._json(HTTPStatus.OK, {"status": "ok"})
         else:
