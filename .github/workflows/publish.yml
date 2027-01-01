@@ -1,0 +1,92 @@
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      UV_PYTHON: "3.12"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+
+      - name: Run tests
+        run: |
+          uv sync --locked --group test
+          uv run --locked coverage run --source=marginalia -m unittest discover -s tests
+          uv run --locked coverage report --show-missing --fail-under=80
+
+      - name: Build sdist and wheel
+        run: uv build
+
+      - name: Smoke-test wheel and sdist installs outside the checkout
+        run: |
+          set -euo pipefail
+          smoke() {
+            local label="$1" artifact="$2" port="$3"
+            local root="$RUNNER_TEMP/smoke-$label"
+            mkdir -p "$root"
+            uv venv "$root/venv" --python 3.12
+            uv pip install --python "$root/venv/bin/python" "$artifact"
+            cd "$root"
+            "$root/venv/bin/marginalia" --help >/dev/null
+            "$root/venv/bin/zotero-marginalia" --help >/dev/null
+            "$root/venv/bin/python" -I -c '
+          from importlib.resources import files
+          from pathlib import Path
+          import sys
+          prefix = Path(sys.prefix).resolve()
+          static = Path(str(files("marginalia").joinpath("static"))).resolve()
+          assert static.is_relative_to(prefix), static
+          for name in ("index.html", "favicon.svg"):
+              assert (static / name).is_file(), name
+          print("assets ok:", static)
+          '
+            "$root/venv/bin/marginalia" serve --db "$root/data/loops.db" --reports-dir "$root/data/reports" --host 127.0.0.1 --port "$port" &
+            local pid=$!
+            trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' RETURN
+            for _ in $(seq 1 30); do
+              curl -fsS --max-time 5 "http://127.0.0.1:$port/api/insights" >/dev/null 2>&1 && break
+              sleep 0.5
+            done
+            curl -fsS --max-time 5 "http://127.0.0.1:$port/" -o "$root/index.html"
+            grep -q "Marginalia" "$root/index.html"
+            curl -fsS --max-time 5 "http://127.0.0.1:$port/api/insights" | "$root/venv/bin/python" -I -c "import json, sys; data = json.load(sys.stdin); assert isinstance(data, dict), data; print('insights ok:', sorted(data))"
+            kill "$pid"
+            wait "$pid" || true
+            trap - RETURN
+            cd "$GITHUB_WORKSPACE"
+          }
+          smoke wheel "$(ls "$GITHUB_WORKSPACE"/dist/*.whl)" 18781
+          smoke sdist "$(ls "$GITHUB_WORKSPACE"/dist/*.tar.gz)" 18782
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/zotero-marginalia
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@release/v1

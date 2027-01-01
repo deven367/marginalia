@@ -18,13 +18,13 @@ Use this skill when the user wants to turn their Zotero annotations into open lo
      - OpenRouter: set `OPENROUTER_API_KEY` (optionally `MARGINALIA_MODEL`).
      - Local `llama.cpp`: set `MARGINALIA_PROVIDER=llamacpp`, plus `LLAMACPP_BASE_URL` (default `http://127.0.0.1:8080/v1`) and optionally `LLAMACPP_MODEL`.
 
-2. **Install and pick a folder.** The package name `marginalia` on PyPI belongs to an **unrelated project**; never run `pip install marginalia` or bare `uvx marginalia`. Install from GitHub with [`uv`](https://docs.astral.sh/uv/):
+2. **Install and pick a folder.** On PyPI the package is **`zotero-marginalia`** (never install bare `marginalia`, which is an unrelated project). Install with [`uv`](https://docs.astral.sh/uv/):
 
    ```bash
-   uv tool install git+https://github.com/deven367/marginalia
+   uv tool install zotero-marginalia
    ```
 
-   For a one-off run without installing, use `uvx --from git+https://github.com/deven367/marginalia marginalia <command>`. If you are already inside a clone of the repo, run `uv sync --locked` and use `uv run marginalia` wherever this skill says `marginalia`. Every command writes its state (`data/loops.db`, `data/pdfs/`, `data/reports/`) under `data/` in the **current folder**. Outside a clone (where the repo's `.gitignore` does not apply), use a dedicated folder outside version control (for example `mkdir -p ~/marginalia-data && cd ~/marginalia-data`) or confirm `data/` is gitignored before syncing, and run every command from that same folder.
+   For a one-off run without installing, use `uvx zotero-marginalia <command>`. Without `uv`, run `pip install zotero-marginalia` (Python 3.12+). If you are already inside a clone of the repo, run `uv sync --locked` and use `uv run marginalia` wherever this skill says `marginalia`. Every command writes its state (`data/loops.db`, `data/pdfs/`, `data/reports/`) under `data/` in the **current folder**. Outside a clone (where the repo's `.gitignore` does not apply), use a dedicated folder outside version control (for example `mkdir -p ~/marginalia-data && cd ~/marginalia-data`) or confirm `data/` is gitignored before syncing, and run every command from that same folder.
 
 3. **Sync and build the report.** Export the keys in the shell session (do not write them into tracked files), sync once, then run **one** `report` command matching the user's chosen mode (never run both, or an existing `OPENROUTER_API_KEY` could transmit annotations):
 

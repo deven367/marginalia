@@ -50,6 +50,7 @@ jobs:
           [[ ${#wheels[@]} -eq 1 && -f "${wheels[0]}" ]]
           cd "$RUNNER_TEMP"
           uv run --isolated --no-project --python 3.12 --with "${wheels[0]}" marginalia --help
+          uv run --isolated --no-project --python 3.12 --with "${wheels[0]}" zotero-marginalia --help
           uv run --isolated --no-project --python 3.12 --with "${wheels[0]}" python -I -c '
           from importlib.resources import files
           static = files("marginalia").joinpath("static")

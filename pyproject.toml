@@ -1,5 +1,5 @@
 [project]
-name = "marginalia"
+name = "zotero-marginalia"
 version = "0.1.0"
 description = "Turn Zotero paper highlights and margin questions into reading-gap diagnoses and active-defense drills"
 readme = "README.md"
@@ -28,12 +28,14 @@ Documentation = "https://github.com/deven367/marginalia#readme"
 
 [project.scripts]
 marginalia = "marginalia.cli:main"
+zotero-marginalia = "marginalia.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.12.5,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
+module-name = "marginalia"
 source-include = ["SKILL.md", "tests/**", "deploy/**", "uv.lock"]
 
 [dependency-groups]

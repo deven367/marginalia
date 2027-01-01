@@ -1,6 +1,7 @@
 # marginalia
 
 [![CI](https://github.com/deven367/marginalia/actions/workflows/ci.yml/badge.svg)](https://github.com/deven367/marginalia/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/zotero-marginalia)](https://pypi.org/project/zotero-marginalia/)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)](pyproject.toml)
 [![License: MITNC-1.0](https://img.shields.io/badge/license-MITNC--1.0-green)](LICENSE)
 [![Setup & overview](https://img.shields.io/badge/setup%20%26%20overview-stilltrying.io%2Fmarginalia-8a2be2)](https://stilltrying.io/marginalia/)
@@ -35,13 +36,13 @@ Set up https://github.com/deven367/marginalia on this computer following its SKI
 
 ## Quick start
 
-You need [`uv`](https://docs.astral.sh/uv/) (or Python 3.12+) and a [read-only Zotero API key](https://www.zotero.org/settings/keys/new).
+You need [`uv`](https://docs.astral.sh/uv/) (or Python 3.12+ with `pip install zotero-marginalia`) and a [read-only Zotero API key](https://www.zotero.org/settings/keys/new).
 
-> [!WARNING]
-> The `marginalia` package on PyPI is an **unrelated project**. Install from GitHub as shown below, not with `pip install marginalia` or `uvx marginalia`.
+> [!NOTE]
+> On PyPI the package is named **`zotero-marginalia`** (the bare `marginalia` name belongs to an unrelated project). Installing `zotero-marginalia` provides both the `marginalia` and `zotero-marginalia` CLI commands.
 
 ```bash
-uv tool install git+https://github.com/deven367/marginalia
+uv tool install zotero-marginalia
 mkdir -p ~/marginalia-data && cd ~/marginalia-data
 
 export ZOTERO_API_KEY="..."         # read-only; your userID is resolved via /keys/current
@@ -50,7 +51,7 @@ marginalia report --no-llm          # heuristic analysis, no LLM calls
 marginalia serve                    # http://127.0.0.1:8781/
 ```
 
-To run once without installing, use `uvx --from git+https://github.com/deven367/marginalia marginalia <command>`. After your first sync, `marginalia report --no-sync --no-llm` rebuilds reports completely offline.
+To run once without installing, use `uvx zotero-marginalia <command>`. After your first sync, `marginalia report --no-sync --no-llm` rebuilds reports completely offline.
 
 Everything is written under `data/` in the current folder, so use a dedicated directory outside version control (or verify `data/` is gitignored) and run every command from the same place. For LLM-written, paper-grounded reference answers, pick one backend:
 
