@@ -4,19 +4,61 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
+    name: Test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+      - run: uv sync --locked --group test
+      - run: uv run --locked coverage run --source=marginalia -m unittest discover -s tests
+      - run: uv run --locked coverage report --show-missing --fail-under=80
+
+  build:
+    name: Build and install check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
-          enable-cache: true
-      - run: uv sync --locked --group test
-      - run: uv run coverage run --source=marginalia -m unittest discover -s tests
-      - run: uv run coverage report --show-missing --fail-under=80
+      - name: Build sdist and wheel
+        run: uv build --python 3.12
+      - name: Install the wheel on the oldest supported Python
+        run: |
+          set -euo pipefail
+          wheels=("$GITHUB_WORKSPACE"/dist/*.whl)
+          [[ ${#wheels[@]} -eq 1 && -f "${wheels[0]}" ]]
+          cd "$RUNNER_TEMP"
+          uv run --isolated --no-project --python 3.12 --with "${wheels[0]}" marginalia --help
+          uv run --isolated --no-project --python 3.12 --with "${wheels[0]}" python -I -c '
+          from importlib.resources import files
+          static = files("marginalia").joinpath("static")
+          for name in ("index.html", "favicon.svg"):
+              assert static.joinpath(name).is_file(), name
+          '
+      - name: Check the sdist ships SKILL.md and LICENSE
+        run: |
+          set -euo pipefail
+          listing=$(tar -tzf dist/*.tar.gz)
+          grep -q '/SKILL.md$' <<<"$listing"
+          grep -q '/LICENSE$' <<<"$listing"

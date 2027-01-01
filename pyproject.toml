@@ -4,11 +4,27 @@ version = "0.1.0"
 description = "Turn Zotero paper highlights and margin questions into reading-gap diagnoses and active-defense drills"
 readme = "README.md"
 authors = [{ name = "Deven Mistry" }]
+license = "LicenseRef-MITNC-1.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
+keywords = ["zotero", "research", "spaced-repetition", "fsrs", "reading", "annotations", "local-first"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
 dependencies = [
     "openai>=3.3.0",
     "pypdf>=7.4.0",
 ]
+
+[project.urls]
+Homepage = "https://stilltrying.io/marginalia/"
+Repository = "https://github.com/deven367/marginalia"
+Issues = "https://github.com/deven367/marginalia/issues"
+Documentation = "https://github.com/deven367/marginalia#readme"
 
 [project.scripts]
 marginalia = "marginalia.cli:main"
@@ -16,6 +32,9 @@ marginalia = "marginalia.cli:main"
 [build-system]
 requires = ["uv_build>=0.12.5,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+source-include = ["SKILL.md", "tests/**", "deploy/**", "uv.lock"]
 
 [dependency-groups]
 test = [
