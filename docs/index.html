@@ -1,684 +1,371 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Marginalia — Turn Zotero highlights into active-defense drills</title>
-  <meta name="description" content="Marginalia reads your Zotero highlights and margin questions, finds the loops you left open, optionally drafts paper-grounded answers from PDF pages, and drills you with a local FSRS trainer. Strictly read-only against Zotero.">
-  <link rel="canonical" href="https://stilltrying.io/marginalia/">
-  <meta name="theme-color" content="#f7f4eb" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#20221e" media="(prefers-color-scheme: dark)">
-  <meta property="og:title" content="Marginalia — Turn Zotero highlights into active-defense drills">
-  <meta property="og:description" content="Turn your Zotero highlights and margin questions into a reading-gaps report and a local spaced-repetition trainer. Read-only against Zotero, local SQLite, optional LLM or heuristic-only.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://stilltrying.io/marginalia/">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
-  <style>
-    :root {
-      color-scheme: light dark;
-      --paper: #f7f4eb;
-      --sheet: #fffdf6;
-      --ink: #262821;
-      --muted: #625d51;
-      --rule: #d8cfbe;
-      --accent: #2d583f;
-      --wash: #e9efe5;
-      --alert: #963b2e;
-      --on-accent: #fffdf6;
-      --mark-rule: #ffac98;
-      --hl-yellow: #ffd40059;
-      --hl-red: #ff666647;
-      --hl-orange: #f1983752;
-      --hl-green: #5fb23640;
-      --serif: Georgia, "Times New Roman", serif;
-      --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
-      --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --paper: #20221e;
-        --sheet: #282b25;
-        --ink: #eee9da;
-        --muted: #c1b9a6;
-        --rule: #504d40;
-        --accent: #add3ad;
-        --wash: #323f33;
-        --alert: #ffac98;
-        --on-accent: #20221e;
-        --mark-rule: #963b2e;
-        --hl-yellow: #ffd40038;
-        --hl-red: #ff66663d;
-        --hl-orange: #f1983742;
-        --hl-green: #5fb23640;
-      }
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-    body, h1, h2, h3, p, pre, figure, ol, ul, blockquote, fieldset { margin: 0; }
-    body {
-      --edge: max(1.5rem, 50% - 35rem);
-      min-height: 100vh;
-      color: var(--ink);
-      font: 1rem/1.55 var(--sans);
-      -webkit-text-size-adjust: 100%;
-      background: linear-gradient(
-        to right,
-        var(--wash) var(--edge),
-        var(--alert) var(--edge) calc(var(--edge) + 2px),
-        var(--paper) calc(var(--edge) + 2px)
-      );
-    }
-    .wrap { width: min(100% - 6rem, 64rem); margin-inline: auto; }
-    h1, h2, h3, blockquote, .challenge, .serif { font-family: var(--serif); }
-    h1, h2, h3 { font-weight: 500; line-height: 1.12; }
-    h1 { font-size: clamp(2.6rem, 7vw, 4.6rem); letter-spacing: -.05em; line-height: 1.02; }
-    h1 em { color: var(--accent); }
-    h2 { font-size: clamp(1.8rem, 4.5vw, 2.6rem); letter-spacing: -.03em; }
-    h3 { font-size: 1.25rem; letter-spacing: -.01em; }
-    p { text-wrap: pretty; }
-    a { color: var(--accent); text-underline-offset: 3px; }
-    a:hover { text-decoration-thickness: 2px; }
-    code, pre, kbd { font-family: var(--mono); }
-    code { font-size: .88em; overflow-wrap: anywhere; }
-    button, input, textarea { font: inherit; color: inherit; }
-    button { cursor: pointer; }
-    :focus-visible, .seg label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
-    [hidden] { display: none !important; }
-    .muted { color: var(--muted); }
-    .visually-hidden {
-      position: absolute; width: 1px; height: 1px;
-      clip-path: inset(50%); overflow: hidden; white-space: nowrap;
-    }
-    .skip {
-      position: absolute; left: 1rem; top: -4rem; z-index: 10;
-      background: var(--accent); color: var(--on-accent);
-      padding: .5rem .9rem; font-weight: 700; text-decoration: none;
-    }
-    .skip:focus { top: 1rem; }
-    .icon {
-      width: 1.15rem; height: 1.15rem; flex: none;
-      fill: none; stroke: currentColor; stroke-width: 1.7;
-      stroke-linecap: round; stroke-linejoin: round;
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marginalia — Turn Zotero highlights into active-defense drills</title>
+<meta name="description" content="Turn your Zotero highlights and margin questions into short, spaced active-defense drills on your computer. Strictly read-only against Zotero.">
+<link rel="canonical" href="https://stilltrying.io/marginalia/">
+<meta name="theme-color" content="#f7f4eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191f1b" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Marginalia — Read once. Defend it later.">
+<meta property="og:description" content="Turn your Zotero highlights and margin questions into short, spaced active-defense drills on your computer. Strictly read-only against Zotero.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stilltrying.io/marginalia/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
+<style>
+@font-face{font-family:Garamond;src:url(assets/eb-garamond-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Garamond;font-style:italic;src:url(assets/eb-garamond-latin-400-italic.woff2) format('woff2');font-display:swap}
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--serif:Garamond,Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,"Liberation Mono",monospace;--yellow:#ffe481;--red:#ffb6a1;--green:#b4dfb6;--round:5px;--measure:1140px;font:100%/1.55 var(--sans);background:var(--paper);color:var(--ink)}
+body,h1,h2,h3,p,figure,blockquote,pre{margin:0}
+[hidden]{display:none!important}
+body{overflow-wrap:break-word}
+.wrap{width:min(89%,var(--measure));margin-inline:auto}
+main,section,article,div,aside,figure,header{min-width:0}
+a{color:inherit;text-underline-offset:.23em}
+a:hover,summary:hover{text-decoration:underline;text-decoration-thickness:1.5px}
+button,input,select,textarea{font:inherit;color:inherit}
+button,summary,select{cursor:pointer}
+button{background:none;border:0;padding:0}
+button,a,summary{touch-action:manipulation}
+:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.skip{position:absolute;left:-10000px;top:1rem;z-index:20;padding:.6rem 1rem;background:var(--sheet)}
+.skip:focus{left:1rem}
+section,[id]{scroll-margin-block-start:1.4rem}
+h1,h2,h3{font:400 1rem/1.03 var(--serif);letter-spacing:-.04em;text-wrap:balance}
+h2{font-size:clamp(2.35rem,4.4vw,3.7rem)}
+h3{font-size:1.65rem}
+p{text-wrap:pretty}
+.bar,.brand,nav,footer,.row,.cta,.copy,.head,.actions{display:flex;align-items:center;gap:1rem}
+.bar,.head{justify-content:space-between}
+.bar{min-height:82px}
+.brand,nav a,.cta,footer a{text-decoration:none}
+.brand{gap:.64rem;font:2.05rem/1 var(--serif);letter-spacing:-.05em}
+.brand:hover{text-decoration:none}
+.brand svg{width:32px;height:32px}
+nav{font-weight:550;gap:clamp(1rem,3vw,2.5rem);font-size:.91rem}
+nav a{display:flex;align-items:center;gap:.48rem;min-height:40px}
+.icon{width:1.17em;height:1.17em;flex:none;vertical-align:-.21em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.actions{gap:1.65rem;flex-wrap:wrap}
+.cta,.copy{justify-content:center;min-height:46px;font:600 .92rem/1.35 var(--sans);background:var(--primary);color:var(--on);border-radius:var(--round);padding:.85rem 1.35rem;gap:.75rem}
+.cta:hover,.copy:hover{filter:brightness(1.15);text-decoration:none;box-shadow:inset 0 0 0 2px currentColor}
+.copy{flex:none;gap:.45rem;min-height:38px;padding:.55rem .9rem;font-size:.84rem}
+.small,.status,figcaption{font-size:.86rem;line-height:1.58;color:var(--dim)}
+.label{font:650 .71rem/1.45 var(--sans);letter-spacing:.145em;text-transform:uppercase;color:var(--accent)}
+.lead{font-size:clamp(1.05rem,1.55vw,1.24rem);line-height:1.55;color:var(--dim)}
+code,pre{font: .92em/1.6 var(--mono);overflow-wrap:anywhere}
+pre{white-space:pre-wrap;user-select:all;text-align:left}
+.snip{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.05rem;border:1px solid var(--line);background:var(--sheet);border-radius:var(--round)}
+.snip pre{min-width:0}
+.status{min-height:1.5rem;display:block;margin-top:.28rem}
+.demo{--swatch:var(--yellow)}
+.demo[data-show="red"]{--swatch:var(--red)}
+.demo[data-show="green"]{--swatch:var(--green)}
+mark,.stripe{color:#212522;background:linear-gradient(177deg,transparent 5%,var(--swatch) 6% 91%,transparent 92%);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 .14em}
+[data-color="yellow"]{--swatch:var(--yellow)}
+[data-color="red"]{--swatch:var(--red)}
+[data-color="green"]{--swatch:var(--green)}
+[data-color]:hover{text-decoration:underline;text-underline-offset:.16em}
+.challenge{font:400 clamp(1.65rem,2.4vw,2.1rem)/1.12 var(--serif);letter-spacing:-.024em;text-wrap:pretty;margin:.7rem 0 1rem}
+textarea{display:block;resize:vertical;background:transparent;font-size:1rem;line-height:1.5;width:100%;border:1px solid var(--line);border-radius:var(--round);padding:.6rem .78rem;margin:.4rem 0 1rem}
+textarea::placeholder{color:var(--dim);opacity:1}
+#reference{padding-top:1.25rem;margin-top:1.25rem;border-top:1px solid var(--line);font-size:.96rem}
+#reference blockquote{margin:.7rem 0 1.2rem;padding-left:1em;border-left:3px solid var(--swatch);color:var(--dim)}
+.ratings,.switch,.colors{display:flex;gap:.4rem;flex-wrap:wrap}
+.ratings button,.switch button,.colors button{min-height:42px;padding:.5rem .74rem;border-radius:var(--round);font-size:.89rem;font-weight:580;border:1px solid var(--line)}
+.ratings button{flex:1;min-width:54px;padding-inline:.25rem}
+.switch button[aria-pressed=true],.ratings button[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:var(--on)}
+.switch button:hover,.ratings button:hover{border-color:var(--primary)}
+.ratings{margin:.55rem 0}
+#experiment{color:var(--dim)}
+#experiment p{margin:.8rem 0}
+.setup{padding-block:clamp(3.4rem,7vw,6.6rem)}
+.builder{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.5fr);gap:clamp(2rem,6vw,6rem);margin-top:2.4rem}
+.choices label,.outlabel{display:block;font-size:.9rem;font-weight:610;margin-bottom:.6rem}
+.choices label{margin-top:1.25rem}
+.choices select{display:block;width:100%;border:1px solid var(--line);padding:.7rem;background:var(--sheet);border-radius:var(--round);font-size:1rem}
+#notice{margin-top:1rem;color:var(--dim);font-size:.94rem}
+#install{margin-bottom:1.1rem}
+#skills,.facts{border-top:1px solid var(--line);margin-top:1.25rem}
+summary{font-weight:600;font-size:.96rem;padding:1rem 0}
+#skills .snip{margin:.5rem 0 1rem}
+#skills p{margin-bottom:.9rem}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:3%;margin-top:2.3rem;padding-top:2rem}
+.facts p{font-size:.94rem;color:var(--dim)}
+.facts strong{display:block;color:var(--ink);margin-bottom:.3rem}
+footer{padding-block:2rem;flex-wrap:wrap;color:var(--dim);font-size:.88rem;gap:1.4rem}
+footer a:first-child{margin-right:auto;color:var(--ink)}
+@media(max-width:850px){
+ .wrap{width:91%}.builder{grid-template-columns:1fr;gap:1.6rem}.facts{grid-template-columns:1fr;gap:1.25rem}
+}
+@media(max-width:640px){
+ .wrap{width:calc(100% - 36px)}.bar{min-height:68px;gap:.65rem}.brand{font-size:1.65rem;gap:.45rem}.brand svg{width:26px;height:26px}
+ nav{font-size:.83rem;gap:1rem}nav a.minor{display:none}
+ .actions{gap:1.25rem;font-size:.9rem}.cta{padding:.8rem 1rem;font-size:.89rem}
+ .snip{flex-direction:column;align-items:stretch;gap:.85rem;padding:.82rem}
+ .snip pre{font-size:.84rem}.copy{min-height:42px}.switch button{font-size:.84rem;padding-inline:.66rem}
+ .builder{margin-top:1.6rem}.setup{padding-block:3rem}footer{gap:.9rem;font-size:.79rem}footer a:first-child{flex-basis:100%}
+}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}button,a{transition:background-color .16s,color .16s,box-shadow .16s}}
+@media(forced-colors:active){button{border:1px solid ButtonText!important}button[aria-pressed=true]{outline:2px solid Highlight}mark,.stripe{color:CanvasText}}
 
-    /* Header */
-    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.75rem; border-bottom: 1px solid var(--rule); }
-    .brand { display: flex; align-items: center; gap: .6rem; color: var(--ink); text-decoration: none; font: 1.45rem var(--serif); letter-spacing: -.03em; }
-    .brand svg { width: 2rem; height: 2rem; }
-    .mark-bg { fill: var(--accent); }
-    .mark-rule { fill: var(--mark-rule); }
-    .mark-m { fill: var(--on-accent); }
-    nav { display: flex; align-items: center; gap: 1.6rem; font-size: .95rem; }
-    nav a { color: var(--ink); text-decoration: none; }
-    nav a:hover { color: var(--accent); text-decoration: underline; }
-    .github { display: inline-flex; align-items: center; gap: .45rem; border: 1px solid var(--muted); padding: .4rem .8rem; font-weight: 600; }
-    .github:hover { background: var(--wash); border-color: var(--accent); }
+textarea,select,.ratings button,.switch button,.colors button{border-color:color-mix(in srgb,var(--dim) 48%,var(--line))}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+:root{--paper:#f7f4eb;--sheet:#fffef8;--ink:#232e27;--primary:#2d583f;--accent:#963b2e;--dim:#51594e;--line:#cdc8b7;--on:#fffef7;--wash:#ebe9dc;--measure:1120px}
+@media(prefers-color-scheme:dark){:root{--paper:#191f1b;--sheet:#232b25;--ink:#f6f2e5;--primary:#b0d5ab;--accent:#ffab96;--dim:#c5cbbf;--line:#51594d;--on:#1b3024;--wash:#202822}}
+.bar{border-bottom:1px solid var(--line)}
+.brand{color:var(--primary);font-size:2.23rem}
+.opening{text-align:center;padding:clamp(2rem,3.2vw,3rem) 0 clamp(2.6rem,4.6vw,4.3rem)}
+.floret,.side-note{display:flex;align-items:center;justify-content:center;gap:1rem;color:var(--primary)}
+.floret::before,.floret::after,.side-note::before,.side-note::after{content:"";width:62px;border-top:1px solid var(--line)}
+h1{font-size:clamp(3.9rem,7.25vw,6.65rem);letter-spacing:-.053em;line-height:1.02;margin:.18em 0 .23em}
+h1 em{color:var(--accent);position:relative;white-space:nowrap}
+h1 svg{position:absolute;bottom:.04em;left:6%;width:93%;height:.12em;opacity:.6}
+.lead{max-width:36em;margin:auto;font-size:clamp(1.05rem,1.48vw,1.22rem)}
+.actions{justify-content:center;margin-top:1.65rem}
+.actions a:last-child{font-weight:600;font-size:.94rem;color:var(--primary);display:flex;align-items:center;gap:.55rem;text-decoration:none}
+.actions a:last-child:hover{text-decoration:underline}
+.demo{display:grid;grid-template-columns:49% 10% 41%;align-items:start;position:relative;padding-inline:min(2%,24px)}
+.paper,.drill{background:var(--sheet);border:1px solid var(--line);box-shadow:0 12px 28px #473a2410,0 2px 4px #473a2409}
+.paper{padding:clamp(1.25rem,2.6vw,2.2rem) clamp(1.35rem,3.35vw,3.1rem) 1.75rem;position:relative;box-shadow:2px 3px 0 var(--wash),3px 4px 0 var(--line),6px 7px 0 var(--sheet),7px 8px 0 var(--line),0 16px 32px #38290c12}
+.running{display:flex;justify-content:space-between;gap:1rem;padding-bottom:.7rem;border-bottom:1px solid var(--line);font:small-caps 1.02rem/1.2 var(--serif);letter-spacing:.065em;color:var(--dim)}
+.paper h2{font-size:clamp(1.55rem,2.44vw,2.08rem);margin:.78em 0 .25em}
+.byline{font:italic 1.05rem/1.3 var(--serif);color:var(--dim)}
+.excerpt{margin:1.2rem 0 1rem;font:1.19rem/1.36 var(--serif)}
+.excerpt b{font-weight:400;font-variant:small-caps;letter-spacing:.05em}
+.excerpt p+p{margin-top:.5rem}
+.excerpt p{text-wrap:wrap}
+.excerpt button{display:inline;text-align:left;position:relative;vertical-align:baseline}
+.excerpt button[aria-pressed=true] .stripe{box-shadow:inset 0 -2px var(--accent)}
+figure{text-align:center}
+figure svg{width:78%;max-width:325px}
+figcaption{font:1rem/1.3 var(--serif)}
+.connector{position:relative;color:var(--accent);margin-top:188px;pointer-events:none}
+.connector svg{width:126%;margin-left:-22%;position:relative}
+.demo[data-show=red] .connector{top:56px}
+.demo[data-show=green] .connector{top:136px}
+.cardwrap{grid-column:3;margin-top:2.25rem}
+.side-note{font:italic 1.41rem/1 var(--serif);color:var(--accent);margin-bottom:1.15rem}
+.side-note::before,.side-note::after{flex:1}
+.drill{padding:clamp(1.35rem,2.65vw,2.4rem);border-radius:4px;border-top:3px solid var(--primary)}
+.head{padding-bottom:.8rem;border-bottom:1px solid var(--line)}
+#kind{color:var(--primary);display:flex;align-items:center;gap:.65rem}
+#kind::before{content:"";background:var(--swatch);width:1.2rem;height:.65rem;transform:rotate(-5deg)}
+#count{font:1rem var(--serif)}
+.challenge{margin-block:1.2rem;line-height:1.12}
+#practice label{display:block}
+.caption{padding:.95rem .3rem 0;font-size:.83rem}
+.guide{padding:5rem 0}
+.guide h2,.setup h2{text-align:center;font-size:clamp(2.25rem,4.1vw,3.45rem)}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:5%;margin-top:2.2rem;color:var(--dim)}
+.legend b{display:table;color:#20271f;position:relative;font:1.65rem/1.08 var(--serif);letter-spacing:-.02em;padding:0 .15em;margin-bottom:1rem;background:linear-gradient(-2deg,transparent 9%,var(--swatch) 10% 80%,transparent 81%)}
+[data-color-key=y]{--swatch:var(--yellow)}[data-color-key=r]{--swatch:var(--red)}[data-color-key=g]{--swatch:var(--green)}
+.setup{background:var(--wash);border-block:1px solid var(--line)}
+.setup .floret{margin-bottom:1rem}
+@media(max-width:980px){.demo{padding:0;grid-template-columns:49% 7% 44%}.connector{margin-top:210px}.connector svg{width:117%;margin-left:-13%}.excerpt{font-size:1.12rem}}
+@media(max-width:790px){.demo{display:block;max-width:540px}.connector{display:none}.cardwrap{margin-top:2.6rem}.paper{padding:1.65rem}.paper h2{font-size:1.8rem}.legend{grid-template-columns:1fr;gap:1.65rem}.guide{padding-block:3.25rem}.legend b{margin-bottom:.5rem}h1{font-size:8.15vw}}
+@media(max-width:640px){.brand{font-size:1.67rem}h1{font-size:clamp(3rem,12.6vw,4.6rem);margin:.28em 0 .34em}h1 em{display:block}.actions{margin-top:1.3rem}.actions a:last-child{font-size:.86rem;gap:.3rem}.lead{font-size:1rem}.running{font-size:.83rem;letter-spacing:.035em}.paper{padding:1.22rem}.paper h2{font-size:1.64rem}.excerpt button[aria-pressed=true]::after{right:-.52em}figure svg{width:100%}.side-note{font-size:1.25rem}}
 
-    /* Hero */
-    .hero { padding: clamp(2.5rem, 7vw, 5rem) 0 clamp(2rem, 5vw, 3.5rem); max-width: 46rem; }
-    .eyebrow { font: .8rem/1.6 var(--mono); color: var(--accent); background: var(--wash); padding: .18rem .55rem; display: inline-block; margin-bottom: 1.2rem; }
-    .lede { margin-top: 1.3rem; font-size: clamp(1.05rem, 1.8vw, 1.25rem); line-height: 1.55; color: var(--muted); max-width: 40rem; }
-    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.4rem; margin-top: 1.8rem; }
-    .btn {
-      display: inline-flex; align-items: center; gap: .5rem;
-      padding: .7rem 1.15rem; border: 1px solid var(--accent);
-      background: var(--accent); color: var(--on-accent);
-      font-weight: 700; text-decoration: none;
-    }
-    .btn:hover { filter: brightness(1.1); text-decoration: none; }
-    .privacy { display: flex; align-items: flex-start; gap: .5rem; margin-top: 1.4rem; font-size: .9rem; color: var(--muted); max-width: 40rem; }
-    .privacy .icon { margin-top: .15rem; width: 1rem; height: 1rem; color: var(--accent); }
+@media(min-width:791px){.connector{position:absolute;left:49%;width:10%;margin:0;top:var(--pin,190px)!important}.connector svg{width:124%;margin-left:-18%}}
+@media(min-width:981px){.connector{left:49%;width:9.6%}}
+@media(max-width:980px) and (min-width:791px){.connector{width:7%}}
+@media(prefers-color-scheme:dark){.legend b,.stripe{background:var(--swatch)}}
 
-    /* Sections */
-    .section { padding-top: clamp(3.5rem, 7vw, 5.5rem); scroll-margin-top: 1rem; }
-    .section > h2 { margin-bottom: .6rem; }
-    .section > .intro { color: var(--muted); max-width: 42rem; margin-bottom: 1.8rem; }
-    .folio { border-block: 1px solid var(--rule); background: var(--sheet); padding: clamp(1rem, 4vw, 2.1rem); }
-    .badge { color: var(--accent); background: var(--wash); padding: .18rem .55rem; font: .8rem/1.6 var(--mono); }
-    .badge.alert { color: var(--alert); }
-
-    /* Preview tabs */
-    .tabs { display: flex; flex-wrap: wrap; gap: 0 1.4rem; border-bottom: 1px solid var(--rule); margin-bottom: 0; }
-    .tabs button { padding: .75rem 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); }
-    .tabs button[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 700; }
-    .tabs button:hover { color: var(--accent); }
-    .panel { padding-top: 1.5rem; }
-    .row { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; }
-    .spread { justify-content: space-between; }
-    .source { margin-top: .7rem; font-size: .9rem; color: var(--muted); }
-    .source cite { font-style: italic; }
-    blockquote { margin: 1.1rem 0; padding: .15rem .9rem; border-left: 2px solid var(--accent); font-size: 1.12rem; }
-    blockquote mark { color: inherit; padding: 0 .1em; }
-    .margin-note { display: flex; gap: .6rem; align-items: baseline; margin: 0 0 1.1rem; color: var(--alert); font: italic 1.02rem var(--serif); }
-    .margin-note::before { content: ""; flex: none; width: 1.2rem; height: 1px; background: currentColor; transform: translateY(-.3em); }
-    .label { display: block; font-size: .85rem; font-weight: 700; }
-    .challenge { font-size: clamp(1.2rem, 3.4vw, 1.55rem); line-height: 1.3; margin: .3rem 0 1rem; }
-    textarea {
-      width: 100%; min-height: 5.5rem; resize: vertical; margin: .3rem 0 .6rem; padding: .65rem .8rem;
-      border: 1px solid var(--muted); border-radius: 0; background: var(--paper);
-    }
-    textarea::placeholder { color: var(--muted); opacity: 1; }
-    .button { background: var(--sheet); border: 1px solid var(--muted); padding: .45rem .8rem; }
-    .button:hover { background: var(--wash); color: var(--accent); border-color: var(--accent); }
-    .button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 700; }
-    .button[aria-pressed="true"]::before { content: "✓ "; font-weight: 700; }
-    .primary { color: var(--accent); border-color: var(--accent); background: var(--wash); font-weight: 700; }
-    .reference { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
-    .reference p + p { margin-top: .6rem; }
-    .ratings { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: 1rem 0 .4rem; }
-    .ratings .hint { display: block; font: .8rem var(--mono); color: var(--muted); }
-    .ratings [aria-pressed="true"] .hint { color: var(--on-accent); opacity: .9; }
-    .note { font-size: .85rem; color: var(--muted); }
-    .colors { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.3rem; }
-    .swatch { width: .85rem; height: .85rem; border-radius: 50%; display: inline-block; vertical-align: -.08em; margin-right: .4rem; border: 1px solid #0003; }
-    .colors .button { display: inline-flex; align-items: center; }
-    .maps { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.5rem; margin-top: 1rem; }
-    .maps div { border-top: 1px solid var(--rule); padding-top: .6rem; }
-    .maps dt { font-size: .85rem; color: var(--muted); }
-    .maps dd { margin: .15rem 0 0; }
-
-    /* Features */
-    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
-    .features article { border-top: 2px solid var(--accent); padding-top: 1rem; }
-    .features h3 { margin-bottom: .5rem; }
-    .features p { color: var(--muted); font-size: .97rem; }
-
-    /* Setup */
-    .setup { display: grid; gap: 1.2rem; }
-    fieldset { border: 0; padding: 0; min-width: 0; }
-    legend { font-size: .85rem; font-weight: 700; margin-bottom: .45rem; padding: 0; }
-    .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--muted); background: var(--paper); }
-    .seg label { position: relative; display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .9rem; cursor: pointer; font-size: .95rem; }
-    .seg label + label { border-left: 1px solid var(--rule); }
-    .seg label:has(:checked) { background: var(--accent); color: var(--on-accent); font-weight: 700; }
-    .seg label:not(:has(:checked)):hover { background: var(--wash); color: var(--accent); }
-    .seg input { position: absolute; opacity: 0; pointer-events: none; }
-    .controls { display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
-    .output-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--rule); padding-bottom: .5rem; }
-    .output-head .label { color: var(--muted); font-weight: 600; }
-    .copy {
-      display: inline-flex; align-items: center; gap: .4rem; min-height: 2.4rem;
-      padding: .35rem .8rem; border: 1px solid var(--accent);
-      background: var(--wash); color: var(--accent); font-weight: 700; font-size: .9rem;
-    }
-    .copy:hover { background: var(--accent); color: var(--on-accent); }
-    pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .92rem; line-height: 1.7; }
-    #setup-output { margin: 1rem 0; padding: 1rem 1.1rem; background: var(--paper); border-left: 2px solid var(--accent); min-height: 6rem; }
-    #setup-output .dim { color: var(--muted); }
-    #setup-note { font-size: .92rem; color: var(--muted); }
-    #setup-note + p { margin-top: .5rem; }
-    .extras { margin-top: 1.2rem; }
-    details { border-bottom: 1px solid var(--rule); }
-    details:first-child { border-top: 1px solid var(--rule); }
-    summary { display: flex; align-items: center; gap: .6rem; padding: 1rem .25rem; cursor: pointer; list-style: none; font-weight: 600; }
-    summary::-webkit-details-marker { display: none; }
-    summary:hover { color: var(--accent); }
-    summary .icon { color: var(--accent); }
-    summary .plus { margin-left: auto; }
-    details[open] .plus { transform: rotate(45deg); }
-    .details-body { padding: 0 .25rem 1.2rem; }
-    .details-body ul { padding-left: 1.2rem; }
-    .details-body li + li { margin-top: .35rem; }
-    .details-body p { margin-bottom: .8rem; }
-    .toolrow { display: grid; grid-template-columns: 7rem 1fr auto; gap: .8rem; align-items: center; background: var(--sheet); border: 1px solid var(--rule); padding: .8rem 1rem; }
-    .toolrow + .toolrow { margin-top: .6rem; }
-    .toolrow h3 { font: 700 .95rem var(--sans); }
-    .toolrow pre { font-size: .82rem; line-height: 1.5; min-width: 0; }
-
-    /* How it works */
-    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6rem; list-style: none; padding: 0; }
-    .steps li { border-top: 1px solid var(--rule); padding-top: 1.1rem; }
-    .steps h3 { margin-bottom: .5rem; }
-    .steps h3 span { color: var(--alert); font-style: italic; margin-right: .5rem; }
-    .steps p { color: var(--muted); font-size: .95rem; }
-    .commands { margin-top: 2rem; background: var(--sheet); border-block: 1px solid var(--rule); padding: 1rem 1.2rem; font-size: .95rem; }
-    .commands p + p { margin-top: .5rem; }
-
-    footer { margin-top: clamp(3.5rem, 7vw, 5rem); border-top: 1px solid var(--rule); padding: 1.6rem 0 2.5rem; }
-    .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .8rem 1.4rem; font-size: .9rem; }
-    .foot nav { gap: 1.2rem; flex-wrap: wrap; font-size: .9rem; }
-    .foot nav a { color: var(--accent); font-weight: 600; }
-
-    main, .panel, .row > *, .setup > * { min-width: 0; overflow-wrap: anywhere; }
-
-    @media (max-width: 52rem) {
-      .features { grid-template-columns: 1fr; }
-      .steps { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 40rem) {
-      body { --edge: .375rem; }
-      .wrap { width: calc(100% - 2rem); }
-      nav a.nav-link { display: none; }
-      .brand { font-size: 1.25rem; }
-      .tabs { display: grid; grid-template-columns: 1fr 1fr; }
-      .tabs button { text-align: start; min-height: 2.75rem; }
-      .ratings { grid-template-columns: repeat(2, 1fr); }
-      .maps, .steps { grid-template-columns: 1fr; }
-      .toolrow { grid-template-columns: 1fr auto; }
-      .toolrow pre { grid-column: 1 / -1; grid-row: 2; }
-      .seg { display: grid; width: 100%; }
-      .seg label + label { border-left: 0; border-top: 1px solid var(--rule); }
-    }
-    @media (forced-colors: active) {
-      .seg label:has(:checked), .tabs button[aria-selected="true"], .button[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -3px; }
-    }
-    @media print {
-      body { background: none; }
-      .skip, nav, .actions, #start, .copy { display: none; }
-    }
-  </style>
+@media(max-width:790px){.demo{padding-inline:0}}
+.lead{text-wrap:balance}
+</style>
 </head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <svg class="visually-hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
-    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
-    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
-    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></symbol>
-    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7 18 3 21V6q0-3 3-3h12q3 0 3 3v9q0 3-3 3Z"/><path d="M8 9h8M8 13h5"/></symbol>
-    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12l-5-5m5 5 5-5M4 15v5h16v-5"/></symbol>
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
-  </svg>
-
-  <header class="wrap bar">
-    <a class="brand" href="#main" aria-label="Marginalia home">
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-        <rect class="mark-bg" width="64" height="64" rx="12"/>
-        <path class="mark-rule" d="M8 8h8v48H8z"/>
-        <path class="mark-m" d="M20 52V12h8l10 18 10-18h8v40h-8V28L38 45 28 28v24z"/>
-      </svg>
-      Marginalia
-    </a>
-    <nav aria-label="Main">
-      <a class="nav-link" href="#preview">Preview</a>
-      <a class="nav-link" href="#how">How it works</a>
-      <a class="nav-link" href="#start">Set up</a>
-      <a class="github" href="https://github.com/deven367/marginalia">
-        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
-          <path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.7 22.6c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.3 1.9 1.3 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.2.7-1.5-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.2-3.1 0 0 1-.4 3.2 1.2a11 11 0 0 1 5.9 0c2.2-1.6 3.2-1.2 3.2-1.2.7 1.6.3 2.8.2 3.1.7.8 1.2 1.9 1.2 3.2 0 4.5-2.8 5.5-5.4 5.8.4.4.8 1.1.8 2.2v3.1c0 .3.2.7.8.6A11.6 11.6 0 0 0 12 .7Z"/>
-        </svg>
-        GitHub
-      </a>
-    </nav>
-  </header>
-
-  <main id="main" class="wrap" tabindex="-1">
-    <section class="hero" aria-labelledby="hero-title">
-      <p class="eyebrow">Zotero → open loops → spaced repetition</p>
-      <h1 id="hero-title">Your margins know<br><em>what you skipped.</em></h1>
-      <p class="lede">Marginalia reads your Zotero highlights and margin questions, finds the loops you left open, and answers them from the paper itself. A local FSRS trainer then asks you to defend what you read, a few drills a day.</p>
-      <div class="actions">
-        <a class="btn" href="#start">Set up Marginalia <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a href="#how">See how it works</a>
-      </div>
-      <p class="privacy">
-        <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
-        <span>Strictly read-only against Zotero. Local SQLite; after syncing, <code>--no-llm</code> (with <code>--no-sync</code> offline) or local llama.cpp keeps all analysis on your machine.</span>
-      </p>
-    </section>
-
-    <section class="section" id="preview" aria-labelledby="preview-title">
-      <h2 id="preview-title">A drill from your own margin</h2>
-      <p class="intro">Every card starts from something you marked. This sample uses an invented paper, so try it: answer, reveal the reference, and grade yourself.</p>
-      <div class="tabs" role="tablist" aria-label="Preview">
-        <button id="tab-drill" role="tab" aria-controls="panel-drill" aria-selected="true">Active-defense drill</button>
-        <button id="tab-colors" role="tab" aria-controls="panel-colors" aria-selected="false" tabindex="-1">Zotero color rules</button>
-      </div>
-      <div class="folio">
-        <div id="panel-drill" class="panel" role="tabpanel" aria-labelledby="tab-drill" tabindex="0">
-          <div class="row spread">
-            <span class="badge alert">Open loop · Eval validity</span>
-            <span class="note">Card 2 of 5 today</span>
-          </div>
-          <p class="source"><cite>Calibration Under Shift: A Field Guide</cite> · A. Example &amp; B. Sample · p. 4</p>
-          <blockquote><mark style="background: var(--hl-red)">Temperature scaling restores calibration on held-out data, yet expected calibration error rises threefold on the shifted split while accuracy falls by only two points.</mark></blockquote>
-          <p class="margin-note">why would confidence break when accuracy barely moves?</p>
-          <span class="label">Defend it</span>
-          <p class="challenge">Which result actually tests the claim, and what confound could explain a large calibration gap with a small accuracy drop?</p>
-          <label class="label" for="drill-answer">Your answer <span class="muted">(stays in this page)</span></label>
-          <textarea id="drill-answer" placeholder="Answer in your own words before you peek…"></textarea>
-          <button id="reveal" class="button primary" aria-expanded="false" aria-controls="reference">Reveal sample reference answer</button>
-          <p class="note" style="margin-top:.45rem">Simplified preview: the real trainer requires at least 10 characters before revealing.</p>
-          <div id="reference" class="reference" hidden>
-            <span class="label">Reference · grounded in p. 4–5</span>
-            <p>The temperature is fit once, on in-distribution validation logits. Under shift, the logit scale drifts while the ranking of classes mostly survives, so accuracy holds but confidence stays tuned to the old data.</p>
-            <p class="note">Falsifying check: refit the temperature on 200 shifted examples. If calibration error falls back near its in-distribution value, the gap was a scale mismatch, not a new failure mode.</p>
-            <div class="ratings" role="group" aria-label="Grade your answer">
-              <button class="button" data-grade="Again" data-next="10 minutes" aria-pressed="false">Again<span class="hint">10m</span></button>
-              <button class="button" data-grade="Hard" data-next="1 day" aria-pressed="false">Hard<span class="hint">1d</span></button>
-              <button class="button" data-grade="Good" data-next="3 days" aria-pressed="false">Good<span class="hint">3d</span></button>
-              <button class="button" data-grade="Easy" data-next="7 days" aria-pressed="false">Easy<span class="hint">7d</span></button>
-            </div>
-            <p id="grade-status" class="note" role="status" aria-live="polite">Intervals are FSRS previews for a new card.</p>
-          </div>
-        </div>
-
-        <div id="panel-colors" class="panel" role="tabpanel" aria-labelledby="tab-colors" tabindex="0" hidden>
-          <div class="colors" role="group" aria-label="Highlight color">
-            <button class="button" data-color="yellow" aria-pressed="true"><span class="swatch" style="background:#ffd400"></span>Yellow</button>
-            <button class="button" data-color="red" aria-pressed="false"><span class="swatch" style="background:#ff6666"></span>Red / Orange</button>
-            <button class="button" data-color="green" aria-pressed="false"><span class="swatch" style="background:#5fb236"></span>Green</button>
-            <button class="button" data-color="cue" aria-pressed="false"><span class="swatch" style="background:var(--sheet)"></span>“?” in a comment</button>
-          </div>
-          <div aria-live="polite">
-            <span id="color-kind" class="badge"></span>
-            <blockquote><mark id="color-quote"></mark></blockquote>
-            <p id="color-comment" class="margin-note"></p>
-            <dl class="maps">
-              <div><dt>In the report</dt><dd id="color-report"></dd></div>
-              <div><dt>In the trainer</dt><dd id="color-trainer"></dd></div>
-            </dl>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="features" aria-labelledby="features-title">
-      <h2 id="features-title">What it does with your highlights</h2>
-      <p class="intro">Keep reading the way you already do. The color you pick in Zotero decides what happens next.</p>
-      <div class="features">
-        <article>
-          <h3>Color-coded Zotero triage</h3>
-          <p>Yellow highlights become defense drills, red and orange become open loops, and green becomes an experiment queue. A <code>?</code> or “why” in any comment also opens a loop, and unread papers are ranked by the loops they could close.</p>
-        </article>
-        <article>
-          <h3>Paper-grounded open loops</h3>
-          <p>In LLM mode (OpenRouter or local <code>llama.cpp</code>), Marginalia extracts nearby PDF pages and drafts a reference answer only when it can verify a supporting quote. With <code>--no-llm</code>, it skips PDFs and emits deterministic defense prompts.</p>
-        </article>
-        <article>
-          <h3>Local FSRS trainer &amp; <code>/api/insights</code></h3>
-          <p><code>marginalia serve</code> runs a spaced-repetition trainer on your machine and exposes live metrics as JSON, ready for a dashboard widget such as Glance.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="section" id="start" aria-labelledby="start-title">
-      <h2 id="start-title">Set up Marginalia</h2>
-      <p class="intro">Hand it to a coding agent in one line, or run four commands yourself. Pick how reference answers get written.</p>
-      <div class="folio setup">
-        <div class="controls">
-          <fieldset>
-            <legend>How</legend>
-            <div class="seg">
-              <label><input type="radio" name="how" value="agent" checked><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>Ask an agent</label>
-              <label><input type="radio" name="how" value="cli"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg>Use a terminal</label>
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend>Reference answers</legend>
-            <div class="seg">
-              <label><input type="radio" name="llm" value="offline" checked>Local heuristics (<code>--no-llm</code>)</label>
-              <label><input type="radio" name="llm" value="openrouter">OpenRouter LLM</label>
-              <label><input type="radio" name="llm" value="llamacpp">Local llama.cpp</label>
-            </div>
-          </fieldset>
-        </div>
-        <div>
-          <div class="output-head">
-            <span id="output-label" class="label">Paste into Claude Code, Codex, or another agent</span>
-            <button class="copy" data-copy="setup-output" aria-label="Copy setup text"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
-          </div>
-          <pre id="setup-output" aria-labelledby="output-label">Set up https://github.com/deven367/marginalia on this computer following its SKILL.md, sync my Zotero library, build the reading-loops report with --no-llm, and open the local trainer.</pre>
-          <p id="setup-note">The agent asks for a read-only Zotero key and never needs write access. Analysis stays on this machine (no LLM calls).</p>
-          <p class="note">Use the GitHub URL: <code>marginalia</code> on PyPI is an unrelated package.</p>
-          <noscript><p class="note">Enable JavaScript to switch modes and copy. The default above is the offline agent prompt.</p></noscript>
-        </div>
-      </div>
-      <div class="extras">
-        <details id="needs">
-          <summary><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg>What you need<svg class="icon plus" aria-hidden="true"><use href="#i-plus"/></svg></summary>
-          <div class="details-body">
-            <ul>
-              <li>A <strong>read-only</strong> Zotero API key from <a href="https://www.zotero.org/settings/keys/new">zotero.org/settings/keys/new</a> (allow library access, nothing else). Your user ID is looked up from the key.</li>
-              <li><a href="https://docs.astral.sh/uv/">uv</a>, or Python 3.12+.</li>
-              <li>Optional: an OpenRouter API key, or a local <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> server with an OpenAI-compatible endpoint. Without either, use <code>--no-llm</code>.</li>
-            </ul>
-          </div>
-        </details>
-        <details id="skill-setup">
-          <summary><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>Install as a Claude Code or Codex skill<svg class="icon plus" aria-hidden="true"><use href="#i-plus"/></svg></summary>
-          <div class="details-body">
-            <p>Run the line for your agent from your workspace root to keep the <a href="https://github.com/deven367/marginalia/blob/main/SKILL.md">skill</a> around, then just ask it to set up Marginalia.</p>
-            <div class="toolrow">
-              <h3>Claude Code</h3>
-              <pre id="skill-claude">curl -fsSL --create-dirs -o .claude/skills/marginalia/SKILL.md https://raw.githubusercontent.com/deven367/marginalia/main/SKILL.md</pre>
-              <button class="copy" data-copy="skill-claude" aria-label="Copy Claude Code install command"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
-            </div>
-            <div class="toolrow">
-              <h3>Codex</h3>
-              <pre id="skill-codex">curl -fsSL --create-dirs -o .agents/skills/marginalia/SKILL.md https://raw.githubusercontent.com/deven367/marginalia/main/SKILL.md</pre>
-              <button class="copy" data-copy="skill-codex" aria-label="Copy Codex install command"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
-            </div>
-          </div>
-        </details>
-      </div>
-      <p id="copy-status" class="visually-hidden" aria-live="polite"></p>
-    </section>
-
-    <section class="section" id="how" aria-labelledby="how-title">
-      <h2 id="how-title">How it works</h2>
-      <ol class="steps">
-        <li>
-          <h3><span aria-hidden="true">01</span>Sync</h3>
-          <p><code>marginalia sync</code> pulls your papers and annotations through the Zotero Web API into local SQLite. It only reads, and later syncs fetch just what changed.</p>
-        </li>
-        <li>
-          <h3><span aria-hidden="true">02</span>Diagnose</h3>
-          <p><code>marginalia report</code> sorts highlights by color and cue, extracts nearby PDF pages in LLM mode (or runs local heuristics with <code>--no-llm</code>), and writes open loops, hunches, and recurring gaps to <code>reading-loops.md</code>.</p>
-        </li>
-        <li>
-          <h3><span aria-hidden="true">03</span>Drill</h3>
-          <p><code>marginalia serve</code> opens the trainer at <code>127.0.0.1:8781</code>. Answer before you peek, then grade yourself; FSRS schedules the next review.</p>
-        </li>
-        <li>
-          <h3><span aria-hidden="true">04</span>Triage</h3>
-          <p>Archive loops once you have settled them, queue the hunches worth testing, and read next the papers most likely to answer what is still open.</p>
-        </li>
-      </ol>
-      <div class="commands">
-        <p>Run every command from one dedicated folder outside version control (or confirm <code>data/</code> is gitignored): the database, cached PDFs, and reports all live in <code>data/</code> there.</p>
-        <p>To refresh, rerun <code>marginalia report</code> with the same mode flags (keep <code>--no-llm</code> for heuristic mode, or add <code>--no-sync --no-llm</code> to rebuild offline); cached analyses are reused. The trainer has no login, so keep it on loopback or behind a trusted private proxy.</p>
-      </div>
-    </section>
-  </main>
-
-  <footer class="wrap">
-    <div class="foot">
-      <p class="muted">Marginalia is not affiliated with Zotero. Your library stays on your machine.</p>
-      <nav aria-label="Footer">
-        <a href="https://github.com/deven367/marginalia">GitHub</a>
-        <a href="https://github.com/deven367/marginalia/blob/main/SKILL.md">SKILL.md</a>
-        <a href="https://github.com/deven367/marginalia#readme">README</a>
-        <a href="https://github.com/deven367/marginalia/blob/main/LICENSE">MITNC-1.0 license</a>
-      </nav>
-    </div>
-  </footer>
-
-  <script>
-    "use strict";
-    const $ = id => document.getElementById(id);
-    const REPO = "https://github.com/deven367/marginalia";
-
-    // Preview tabs: roving tabindex with arrow-key navigation.
-    const tabs = [...document.querySelectorAll('[role="tab"]')];
-    function selectTab(tab, focus) {
-      for (const other of tabs) {
-        const on = other === tab;
-        other.setAttribute("aria-selected", String(on));
-        other.tabIndex = on ? 0 : -1;
-        $(other.getAttribute("aria-controls")).hidden = !on;
-      }
-      if (focus) tab.focus();
-    }
-    tabs.forEach((tab, i) => {
-      tab.addEventListener("click", () => selectTab(tab, false));
-      tab.addEventListener("keydown", event => {
-        const moves = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
-        if (!(event.key in moves)) return;
-        event.preventDefault();
-        selectTab(tabs[(moves[event.key] + tabs.length) % tabs.length], true);
-      });
-    });
-
-    // Drill: reveal and grade (nothing is stored).
-    const reveal = $("reveal");
-    reveal.addEventListener("click", () => {
-      const open = $("reference").hidden;
-      $("reference").hidden = !open;
-      reveal.setAttribute("aria-expanded", String(open));
-      reveal.textContent = open ? "Hide sample reference answer" : "Reveal sample reference answer";
-    });
-    const grades = [...document.querySelectorAll("[data-grade]")];
-    grades.forEach(button => button.addEventListener("click", () => {
-      grades.forEach(other => other.setAttribute("aria-pressed", String(other === button)));
-      $("grade-status").textContent =
-        `${button.dataset.grade}: next review in ${button.dataset.next}. This preview saves nothing.`;
-    }));
-
-    // Color rules.
-    const COLORS = {
-      yellow: {
-        kind: "Highlight", bg: "var(--hl-yellow)",
-        quote: "Expected calibration error bins predictions by confidence and averages the gap between confidence and accuracy in each bin.",
-        comment: "",
-        report: "Highlight-to-defense sampler: a claim you marked, picked for review.",
-        trainer: "“State the claim, cite its strongest evidence, and name the strongest objection.”",
-      },
-      red: {
-        kind: "Open loop", bg: "var(--hl-red)",
-        quote: "The reliability diagram flattens under label shift even after recalibration.",
-        comment: "",
-        report: "Open loop, even with no comment attached (paper-grounded reference answer in LLM mode; heuristic prompt with --no-llm).",
-        trainer: "An advisor-style Daily Drill you answer before revealing the reference.",
-      },
-      green: {
-        kind: "Hypothesis", bg: "var(--hl-green)",
-        quote: "Per-domain temperatures were not explored in this work.",
-        comment: "maybe a tiny held-out set per domain is enough",
-        report: "Experiment queue, each with the cheapest check that could prove it wrong.",
-        trainer: "Listed in the Experiment Queue tab (new Daily Drills come from open loops and eligible yellow highlights).",
-      },
-      cue: {
-        kind: "Open loop (from comment)", bg: "var(--hl-yellow)",
-        quote: "We report ECE with 15 equal-width bins.",
-        comment: "why 15? look up adaptive binning",
-        report: "Any comment with “?” or a lookup cue (why, what, look up, unclear) opens a loop, whatever the color.",
-        trainer: "Drilled like any open loop until you archive it.",
-      },
-    };
-    const colorButtons = [...document.querySelectorAll("[data-color]")];
-    function showColor(name) {
-      const rule = COLORS[name];
-      colorButtons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.color === name)));
-      $("color-kind").textContent = rule.kind;
-      $("color-kind").classList.toggle("alert", rule.kind.startsWith("Open"));
-      $("color-quote").textContent = rule.quote;
-      $("color-quote").style.background = rule.bg;
-      $("color-comment").textContent = rule.comment;
-      $("color-comment").hidden = !rule.comment;
-      $("color-report").textContent = rule.report;
-      $("color-trainer").textContent = rule.trainer;
-    }
-    colorButtons.forEach(b => b.addEventListener("click", () => showColor(b.dataset.color)));
-    showColor("yellow");
-
-    // Setup builder.
-    const MODES = {
-      offline: {
-        agent: "build the reading-loops report with --no-llm",
-        env: [],
-        report: "marginalia report --no-llm",
-        note: "Local heuristics: no LLM API calls; only the read-only Zotero sync touches the network (add --no-sync to rebuild offline).",
-      },
-      openrouter: {
-        agent: "build the reading-loops report with OpenRouter (OPENROUTER_API_KEY, --limit 20 on the first run)",
-        env: ['export OPENROUTER_API_KEY="<your OpenRouter key>"'],
-        report: "marginalia report --limit 20",
-        note: "OpenRouter mode sends paper titles, highlights, margin comments, and PDF excerpts to OpenRouter.",
-      },
-      llamacpp: {
-        agent: "build the reading-loops report with my local llama.cpp server (MARGINALIA_PROVIDER=llamacpp, --limit 20 on the first run)",
-        env: ["export MARGINALIA_PROVIDER=llamacpp", "export LLAMACPP_BASE_URL=http://127.0.0.1:8080/v1"],
-        report: "marginalia report --limit 20",
-        note: "Local llama.cpp: analyses run against your own OpenAI-compatible server and stay on your network.",
-      },
-    };
-    const output = $("setup-output");
-    const status = $("copy-status");
-    const timers = new Map();
-    const copyTokens = new Map();
-    const setupCopyBtn = document.querySelector('[data-copy="setup-output"]');
-    function resetCopyFeedback(button) {
-      copyTokens.set(button, (copyTokens.get(button) || 0) + 1);
-      clearTimeout(timers.get(button));
-      button.querySelector("span").textContent = "Copy";
-      status.textContent = "";
-    }
-    function picked(name) { return document.querySelector(`[name="${name}"]:checked`).value; }
-    function renderSetup() {
-      resetCopyFeedback(setupCopyBtn);
-      const mode = MODES[picked("llm")];
-      if (picked("how") === "cli") {
-        const lines = [
-          `uv tool install git+${REPO}`,
-          "mkdir -p ~/marginalia-data && cd ~/marginalia-data",
-          'export ZOTERO_API_KEY="<read-only Zotero key>"',
-          ...mode.env,
-          "marginalia sync",
-          mode.report,
-          "marginalia serve    # http://127.0.0.1:8781/",
-        ];
-        output.textContent = lines.join("\n");
-        $("output-label").textContent = "Run in a terminal (uses a dedicated folder outside git)";
-        $("setup-note").textContent = mode.note + " One-off run without installing: uvx --from git+" + REPO + " marginalia <command>.";
-      } else {
-        output.textContent =
-          `Set up ${REPO} on this computer following its SKILL.md, sync my Zotero library, ${mode.agent}, and open the local trainer.`;
-        $("output-label").textContent = "Paste into Claude Code, Codex, or another agent";
-        $("setup-note").textContent = "The agent asks for a read-only Zotero key and never needs write access. " + mode.note;
-      }
-    }
-    document.querySelectorAll('[name="how"], [name="llm"]').forEach(input => input.addEventListener("change", renderSetup));
-    renderSetup();
-
-    // Copy with a selection fallback for file:// and restricted browsers.
-    async function copy(button) {
-      const token = (copyTokens.get(button) || 0) + 1;
-      copyTokens.set(button, token);
-      const source = $(button.dataset.copy);
-      const text = source.textContent;
-      let copied = false;
-      try {
-        await navigator.clipboard.writeText(text);
-        copied = true;
-      } catch {
-        if (copyTokens.get(button) !== token) return;
-        const selection = window.getSelection();
-        selection.selectAllChildren(source);
-        try { copied = document.execCommand("copy"); } catch {}
-        if (copied) selection.removeAllRanges();
-      }
-      if (copyTokens.get(button) !== token) return;
-      const label = button.querySelector("span");
-      label.textContent = copied ? "Copied" : "Selected";
-      status.textContent = copied ? "Copied to clipboard." : "Text selected. Use your device’s copy command.";
-      clearTimeout(timers.get(button));
-      timers.set(button, setTimeout(() => {
-        if (copyTokens.get(button) !== token) return;
-        label.textContent = "Copy";
-        status.textContent = "";
-      }, 2400));
-    }
-    document.querySelectorAll("[data-copy]").forEach(button => button.addEventListener("click", () => copy(button)));
-
-    // Open the skill section when linked directly.
-    function openFromHash() {
-      const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      if (target && target.tagName === "DETAILS") target.open = true;
-    }
-    window.addEventListener("hashchange", openFromHash);
-    openFromHash();
-  </script>
+<body id="top">
+<a href="#main" class="skip">Skip to content</a>
+<header class="wrap bar"><a class="brand" href="#top"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="10" fill="var(--primary)"/><path fill="var(--red)" d="M8 8h8v48H8z"/><path fill="var(--on)" d="M20 52V12h8l10 18 10-18h8v40h-8V28L38 45 28 28v24z"/></svg>Marginalia</a><nav aria-label="Main"><a class="minor" href="#demo">Try a drill</a><a href="#start">Set up</a><a href="https://github.com/deven367/marginalia"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.06c-3.06.67-3.7-1.3-3.7-1.3-.5-1.27-1.22-1.6-1.22-1.6-1-.68.08-.67.08-.67 1.1.08 1.68 1.14 1.68 1.14.98 1.68 2.57 1.2 3.2.92.1-.71.39-1.2.7-1.47-2.44-.27-5.02-1.22-5.02-5.43 0-1.2.43-2.19 1.14-2.96-.11-.28-.49-1.4.11-2.92 0 0 .93-.3 3.03 1.13a10.48 10.48 0 0 1 5.52 0c2.1-1.43 3.02-1.13 3.02-1.13.61 1.52.23 2.64.12 2.92a4.26 4.26 0 0 1 1.13 2.96c0 4.23-2.58 5.15-5.03 5.43.4.34.75 1.01.75 2.04v3c0 .29.2.64.76.53A11 11 0 0 0 12 1Z"/></svg>GitHub</a></nav></header>
+<main id="main">
+<section class="wrap opening">
+<div class="floret"><svg viewBox="0 0 94 31" width="83" height="28" aria-hidden="true" fill="currentColor">
+<path d="M46 26Q31 19 5 16M48 26Q63 19 89 16M47 25V8" fill="none" stroke="currentColor" stroke-width="1.1"/>
+<g id="bud"><path d="M36 22Q16 26 15 12Q31 12 36 22M34 21Q19 19 15 12M40 20Q25 12 29 3Q39 6 40 20M22 20Q17 30 7 24Q12 20 22 20M14 17Q6 18 2 10Q11 10 14 17"/><path d="M32 20 20 15M38 16 31 7" stroke="var(--paper)" fill="none" stroke-width=".75"/><circle cx="22" cy="7" r="2.1"/></g><use href="#bud" transform="translate(94) scale(-1 1)"/>
+<path d="M47 1Q55 10 47 18Q39 10 47 1"/><circle cx="47" cy="27" r="2.6"/></svg></div>
+<h1>Read once. <em>Defend it later.<svg viewBox="0 0 400 15" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13Q150-4 395 8Q200 2 45 12" fill="currentColor"/></svg></em></h1>
+<p class="lead">Marginalia turns your Zotero highlights and margin questions into short, spaced drills on your computer.</p>
+<div class="actions"><a href="#start" class="cta">Set up Marginalia <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a><a href="#demo"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4v15q5-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg> Try a drill</a></div>
+</section>
+<section class="wrap demo" id="demo" aria-label="Try a drill from a fictional paper">
+<div class="paper">
+<div class="running"><span>Journal of Memory Studies</span><span>Vol. XII &nbsp; / &nbsp; 7</span></div>
+<h2>Spacing and the Shape of Recall</h2>
+<p class="byline">A. Field &amp; R. Reed &nbsp; · &nbsp; Fictional study</p>
+<div class="excerpt">
+<p><b>3. Results.</b> Two groups studied the same list of words for equal amounts of time. <button data-color="yellow" aria-pressed="true" aria-label="Yellow highlight. After a week, spaced practice doubled recall."><span class="stripe">After a week, spaced practice doubled recall.</span></button></p>
+<p><button data-color="red" aria-pressed="false" aria-label="Red highlight. Both groups scored 80% on the first test."><span class="stripe">Both groups scored 80% on the first test.</span></button> At day seven, recall was 64% after spaced practice and 32% after massed practice.</p>
+<p><button data-color="green" aria-pressed="false" aria-label="Green highlight. We tested only one spacing interval."><span class="stripe">We tested only one spacing interval.</span></button></p>
+</div>
+<figure><svg viewBox="0 0 325 118" role="img" aria-label="At the first test both groups recalled 80 percent. By day seven the spaced group recalled 64 percent and the massed group 32 percent.">
+ <g fill="none" stroke="currentColor" opacity=".28" stroke-dasharray="2 3"><path d="M40 12H232M40 50H232M40 89H232"/></g>
+ <path d="M40 5V89H236" stroke="currentColor" fill="none"/>
+ <g fill="currentColor" font-family="var(--serif)" font-size="14"><text x="6" y="16">80%</text><text x="6" y="55">40%</text><text x="16" y="93">0</text><text x="40" y="108">First test</text><text x="203" y="108">Day 7</text>
+ <text x="239" y="32" fill="var(--primary)">64%</text><text x="239" y="63" fill="var(--accent)">32%</text></g>
+ <path d="M43 12 226 27.4" stroke="var(--primary)" stroke-width="2" fill="none"/><path d="M43 12 226 58.2" stroke="var(--accent)" stroke-dasharray="6 3" stroke-width="2" fill="none"/>
+ <circle cx="43" cy="12" r="3.6" fill="currentColor"/><circle cx="226" cy="27.4" r="3.6" fill="var(--primary)"/><path d="M222 54h8v8h-8z" fill="var(--accent)"/>
+ <path d="M269 17q26 -2 21 12t-22 10m20-20q-10-5-27 1" fill="none" stroke="var(--accent)" stroke-width="1.3" transform="translate(-26) scale(1.06 1)"/></svg><figcaption><em>Fig. 1.</em> &nbsp;Recall after spaced and massed practice.</figcaption></figure>
+</div>
+<div class="connector" aria-hidden="true"><svg viewBox="0 0 160 104" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5q14-6 16-1l-4 63q0 5-14 2M21 36C77 32 68 93 147 76m-14-8 17 7-14 14"/><path d="M18 4 15 54M77 65q30 24 71 10" stroke-width=".8"/></svg></div>
+<div class="cardwrap"><div class="side-note">From your margin</div><div class="drill">
+ <div aria-live="polite" aria-atomic="true"><div class="head"><span class="label" id="kind">Daily drill</span><span class="small" id="count">01 / 05</span></div>
+ <h3 class="challenge" id="question">What evidence shows that spacing helped memory last?</h3></div>
+ <div id="practice">
+ <label for="answer" class="small">Your answer</label>
+ <textarea id="answer" rows="2" autocomplete="off" placeholder="Try it in your own words…"></textarea>
+ <button id="reveal" class="cta" aria-controls="reference" aria-expanded="false"><span>Reveal reference</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></button>
+ <div id="reference" hidden>
+ <p id="reason"></p><blockquote id="evidence"></blockquote>
+ <strong>Rate your recall</strong>
+ <div class="ratings" role="group" aria-label="FSRS preview"><button data-grade="10 minutes" aria-pressed="false">Again</button><button data-grade="1 day" aria-pressed="false">Hard</button><button data-grade="3 days" aria-pressed="false">Good</button><button data-grade="7 days" aria-pressed="false">Easy</button></div>
+ <p class="small" role="status" aria-live="polite" id="rating"></p>
+ </div>
+ </div>
+ <div id="experiment" hidden><p>Compare a one-day gap with a three-day gap. Keep study time and the delay before the final test fixed.</p><p class="small">Green ideas go to the Experiment Queue tab, outside Daily Drills.</p><button class="cta" id="back">Return to the drill <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></div>
+</div>
+<p class="small caption">Select a highlight on the paper to change this preview. Your answer stays on this page.</p></div>
+</section>
+<section class="wrap guide"><h2>A small key to the margins</h2>
+<div class="legend">
+<p><b data-color-key="y">Yellow</b>The highlight-to-defense sampler picks claims for Daily Drills. Explain the evidence, then rate your recall so FSRS can schedule the next review.</p>
+<p><b data-color-key="r">Red or orange</b>These marks open a question to revisit. A comment with a question mark or a lookup cue like “look up” opens a loop in any color.</p>
+<p><b data-color-key="g">Green</b>Ideas to test go to the Experiment Queue tab. They stay separate from Daily Drills.</p></div></section>
+<section id="start" class="setup"><div class="wrap"><div class="floret"><svg viewBox="0 0 94 31" width="83" height="28" aria-hidden="true" fill="currentColor">
+<path d="M46 26Q31 19 5 16M48 26Q63 19 89 16M47 25V8" fill="none" stroke="currentColor" stroke-width="1.1"/>
+<g id="sprig"><path d="M36 22Q16 26 15 12Q31 12 36 22M34 21Q19 19 15 12M40 20Q25 12 29 3Q39 6 40 20M22 20Q17 30 7 24Q12 20 22 20M14 17Q6 18 2 10Q11 10 14 17"/><path d="M32 20 20 15M38 16 31 7" stroke="var(--paper)" fill="none" stroke-width=".75"/><circle cx="22" cy="7" r="2.1"/></g><use href="#sprig" transform="translate(94) scale(-1 1)"/>
+<path d="M47 1Q55 10 47 18Q39 10 47 1"/><circle cx="47" cy="27" r="2.6"/></svg></div><h2>Set up Marginalia</h2><div class="builder">
+<div class="choices">
+ <div class="switch" role="group" aria-label="Setup method">
+ <button data-method="agent" aria-pressed="true">Ask an agent</button>
+ <button data-method="cli" aria-pressed="false">Use a terminal</button></div>
+ <label for="mode">Analysis</label>
+ <select id="mode">
+ <option value="local">Local heuristics</option>
+ <option value="openrouter">OpenRouter LLM</option>
+ <option value="llamacpp">Local llama.cpp</option>
+ </select>
+ <p id="notice" aria-live="polite">Local heuristics make no LLM API calls. The first sync needs Zotero access.</p>
+</div>
+<div class="output">
+ <div id="install" class="switch" role="group" aria-label="Package runner" hidden>
+ <button data-run="uvx" aria-pressed="true">Run with uvx</button>
+ <button data-run="tool" aria-pressed="false">Install with uv</button>
+ </div>
+ <p id="label" class="outlabel">Paste into Claude Code, Codex or another coding agent</p>
+ <div class="snip"><pre id="command" aria-labelledby="label">Set up https://github.com/deven367/marginalia using SKILL.md and zotero-marginalia, sync Zotero read-only, run report --no-llm, and open the local trainer.</pre><button class="copy" data-copy="command" aria-label="Copy setup text"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 8h11v13H9zM5 16H3V3h11v2"/></svg><span>Copy</span></button></div>
+ <span role="status" aria-live="polite" class="status"></span>
+ <p class="small" id="tip">Set your keys locally. Keep secrets out of agent chats and check what your agent shares.</p>
+ <details id="skills"><summary>Install the Claude Code or Codex skill</summary><p class="small">Run the matching command in your project folder to keep the <a href="https://github.com/deven367/marginalia/blob/main/SKILL.md">skill</a> there.</p><strong>Claude Code</strong><div class="snip"><pre id="claude">curl -fsSL --create-dirs -o .claude/skills/marginalia/SKILL.md https://raw.githubusercontent.com/deven367/marginalia/main/SKILL.md</pre><button class="copy" data-copy="claude" aria-label="Copy Claude Code command"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 8h11v13H9zM5 16H3V3h11v2"/></svg><span>Copy</span></button></div><strong>Codex</strong><div class="snip"><pre id="agents">curl -fsSL --create-dirs -o .agents/skills/marginalia/SKILL.md https://raw.githubusercontent.com/deven367/marginalia/main/SKILL.md</pre><button class="copy" data-copy="agents" aria-label="Copy Codex command"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 8h11v13H9zM5 16H3V3h11v2"/></svg><span>Copy</span></button></div><span role="status" aria-live="polite" class="status"></span></details>
+ <noscript>Enable JavaScript for the drill, copy buttons and setup options. <a href="https://github.com/deven367/marginalia#readme">Read the setup guide</a>.</noscript>
+</div>
+</div>
+<div class="facts">
+ <p><strong>Read-only Zotero access</strong>Create a <a href="https://www.zotero.org/settings/keys/new">read-only key</a> and set <code>ZOTERO_API_KEY</code> locally. Marginalia resolves your user ID via <code>/keys/current</code> and stores synced data in SQLite.</p>
+ <p><strong>What the paper supports</strong>Reference answers require an LLM, extractable PDF pages and a verified supporting quote. <code>--no-llm</code> skips PDFs and generates deterministic defense prompts. Add <code>--no-sync</code> for offline reruns.</p>
+ <p><strong>A trainer on your computer</strong>Open <a href="http://127.0.0.1:8781/">127.0.0.1:8781</a> after starting the trainer. It has no login, so keep it private. Glance can read the summary at <code>/api/insights</code>.</p>
+</div></div></section></main><footer class="wrap"><a href="https://stilltrying.io/marginalia/">Marginalia</a><a href="https://github.com/deven367/marginalia#readme">Docs</a><a href="https://github.com/deven367/marginalia">GitHub</a><a href="https://pypi.org/project/zotero-marginalia/">PyPI</a><a href="https://github.com/deven367/marginalia/blob/main/LICENSE">MITNC-1.0</a></footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), all=s=>Array.from(document.querySelectorAll(s));
+function pressed(group,button){
+  all(group).forEach(other=>other.setAttribute("aria-pressed",String(other===button)));
+}
+const samples={
+ yellow:{kind:"Daily drill",count:"01 / 05",quote:"After a week, spaced practice doubled recall.",question:"What evidence shows that spacing helped memory last?",reason:"Both groups started at 80%. A week later, the spaced group recalled twice as many words as the group that studied in one sitting.",evidence:"At day seven, recall was 64% after spaced practice and 32% after massed practice."},
+ red:{kind:"Open loop",count:"02 / 05",quote:"Both groups scored 80% on the first test.",question:"Why would the first test alone miss the benefit of spacing?",reason:"Immediate performance was identical. Only the delayed test separated the groups, so the first test tells us little about retention.",evidence:"Both groups scored 80% on the first test."},
+ green:{kind:"Experiment Queue",count:"Hypothesis",quote:"We tested only one spacing interval.",question:"Would a longer gap improve recall even more?"}
+};
+let current="yellow";
+const attempts={}, demo=document.querySelector(".demo");
+function reveal(show){
+ $("reference").hidden=!show;
+ $("reveal").setAttribute("aria-expanded",String(show));
+ $("reveal").querySelector("span").textContent=show?"Hide reference":"Reveal reference";
+}
+function choose(color){
+ attempts[current]=$("answer").value;
+ current=color;
+ const s=samples[color], green=color==="green";
+ demo.dataset.show=color;
+ all("[data-color]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.color===color)));
+ if($("quote"))$("quote").textContent=s.quote;
+ for(const key of ["kind","count","question","reason"])$(key).textContent=s[key]||"";
+ $("practice").hidden=green;
+ $("experiment").hidden=!green;
+ $("answer").value=attempts[color]||"";
+ $("evidence").textContent=green?"":"“"+s.evidence+"” — p. 7";
+ $("rating").textContent="Sample FSRS intervals. No grades are saved.";
+ pressed("[data-grade]",null);
+ reveal(false);
+}
+all("[data-color]").forEach(b=>b.onclick=()=>{if(current!==b.dataset.color) choose(b.dataset.color)});
+$("back").onclick=()=>{choose("yellow");$("answer").focus()};
+$("reveal").onclick=()=>reveal($("reference").hidden);
+all("[data-grade]").forEach(b=>b.onclick=()=>{
+ pressed("[data-grade]",b);
+ $("rating").textContent=b.textContent+" · Example next review in "+b.dataset.grade+". Nothing saved.";
+});
+choose("yellow");
+const modes={
+ local:{note:"Local heuristics make no LLM API calls. The first sync needs Zotero access.",env:[],args:"--no-llm",agent:"report --no-llm"},
+ openrouter:{note:"OpenRouter mode sends paper titles, highlights, margin comments, and PDF excerpts to OpenRouter.",env:["export MARGINALIA_PROVIDER=openrouter",'export OPENROUTER_API_KEY="<your OpenRouter key>"'],args:"--limit 20",agent:"report --limit 20 using OpenRouter (OPENROUTER_API_KEY)"},
+ llamacpp:{note:"Run an OpenAI-compatible llama.cpp server locally. The example uses port 8080 and MARGINALIA_PROVIDER=llamacpp.",env:["export MARGINALIA_PROVIDER=llamacpp","export LLAMACPP_BASE_URL=http://127.0.0.1:8080/v1"],args:"--limit 20",agent:"report --limit 20 with my local llama.cpp server (MARGINALIA_PROVIDER=llamacpp)"}
+};
+let method="agent", runner="uvx", revision=0;
+function clearStatus(){
+ revision++;
+ all(".status").forEach(el=>el.textContent="");
+ all(".copy span").forEach(el=>el.textContent="Copy");
+}
+function setup(){
+ clearStatus();
+ const m=modes[$("mode").value], agent=method==="agent", tool=runner==="tool";
+ $("notice").textContent=m.note;
+ $("install").hidden=agent;
+ $("skills").hidden=!agent;
+ $("label").textContent=agent?"Paste into Claude Code, Codex or another coding agent":"Run in a shell with uv installed (macOS or Linux)";
+ $("tip").textContent=agent?"Set your keys locally. Keep secrets out of agent chats and check what your agent shares.":"Replace the key placeholders before running. With Python 3.12+, pip install zotero-marginalia also provides the marginalia command.";
+ const cli=tool?"marginalia":"uvx zotero-marginalia";
+ $("command").textContent=agent?
+ "Set up https://github.com/deven367/marginalia using SKILL.md and zotero-marginalia, sync Zotero read-only, run "+m.agent+", and open the local trainer.":
+ [...(tool?["uv tool install zotero-marginalia"]:[]),
+ "mkdir -p ~/marginalia-data && cd ~/marginalia-data",
+ 'export ZOTERO_API_KEY="<read-only Zotero key>"',...m.env,
+ cli+" sync",cli+" report "+m.args,cli+" serve"].join("\n");
+}
+all("[data-method]").forEach(b=>b.onclick=()=>{method=b.dataset.method;pressed("[data-method]",b);setup()});
+all("[data-run]").forEach(b=>b.onclick=()=>{runner=b.dataset.run;pressed("[data-run]",b);setup()});
+$("mode").onchange=setup;
+setup();
+all("[data-copy]").forEach(button=>button.onclick=async()=>{
+ clearStatus();
+ const token=revision, source=$(button.dataset.copy), status=button.closest(".snip").parentElement.querySelector(".status");
+ let copied=false;
+ try{await navigator.clipboard.writeText(source.textContent);copied=true}
+ catch{
+   if(token!==revision)return;
+   const range=document.createRange(),selection=window.getSelection();
+   range.selectNodeContents(source);selection.removeAllRanges();selection.addRange(range);
+   try{copied=document.execCommand("copy")}catch{}
+   if(copied)selection.removeAllRanges();
+ }
+ if(token!==revision)return;
+ button.querySelector("span").textContent=copied?"Copied":"Selected";
+ status.textContent=copied?"Copied to clipboard.":"Text selected. Use Ctrl+C, ⌘C or your device’s Copy action.";
+});
+const connector=document.querySelector(".connector");
+if(connector){
+ function align(){
+  const target=demo.querySelector('[data-color][aria-pressed="true"]');
+  const rect=target.getBoundingClientRect();
+  connector.style.setProperty("--pin",rect.top-demo.getBoundingClientRect().top+rect.height/2-connector.offsetWidth*.28+"px");
+ }
+ new ResizeObserver(align).observe(demo);
+ document.fonts.ready.then(align);
+ demo.addEventListener("click",align);
+}
+</script>
 </body>
 </html>
